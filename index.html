@@ -51,7 +51,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .logo svg{width:46px;height:46px;stroke-width:1.8}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:300px}
 /* seznam */
-#hd{padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;display:flex;align-items:center;gap:10px}
+#hd{padding:calc(env(safe-area-inset-top) + 14px) 20px 12px;display:flex;align-items:center;gap:8px}
 #hd .tt{flex:1;min-width:0}
 #hd .tt .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .avs{display:flex;align-items:center;border:0;background:none;padding:0}
@@ -180,6 +180,7 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
   <div id="hd">
     <div class="tt"><h1>Nákup</h1><div class="sub" id="hdSub"></div></div>
     <button class="avs" id="bPozvat" aria-label="Členové a pozvánka"><span id="avs" style="display:flex"></span><span class="av ad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+    <button class="ico" id="bTisk" aria-label="Vytisknout seznam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>
     <button class="ico" id="bNast" aria-label="Nastavení"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="strip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="stripT"></span></div>
@@ -261,6 +262,11 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
       <label class="row"><div class="f"><div>Název seznamu</div></div><input class="inp" id="nNaz" maxlength="30" style="width:150px;height:40px"></label>
       <label class="row"><div class="f"><div>Moje jméno</div></div><input class="inp" id="nJm" maxlength="30" style="width:150px;height:40px"></label>
     </div>
+    <div class="lbl">Tiskárna Epson TM-P20II (Wi-Fi)</div>
+    <div class="card">
+      <label class="row"><div class="f"><div>IP adresa</div><small>stejná jako v RZ Scanneru</small></div><input class="inp" id="nPrn" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="192.168.192.168" style="width:170px;height:40px"></label>
+      <div class="row"><div class="f"><small id="nPrnNote">Na iPhonu jednou otevři v Safari https://IP tiskárny a potvrď certifikát.</small></div><button class="btn out" id="nPrnTest" style="width:auto;height:40px;font-size:14px">Otestovat</button></div>
+    </div>
     <div class="lbl">Novinky</div>
     <div class="card cl" id="nCl" style="padding:6px 14px 10px"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -275,8 +281,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.04';
+const VER='1.05';
 const CHANGELOG=[
+ ['1.05','prosinec 2026',['Tisk seznamu na tiskárnu Epson TM-P20II (jako v RZ Scanneru): tlačítko tiskárny nahoře, IP adresa v Nastavení']],
  ['1.04','prosinec 2026',['QR kód pro přidání člena rodiny','Aplikace se už nedá přibližovat prsty ani dvojitým klepnutím']],
  ['1.03','prosinec 2026',['Piva i po stupních (Krušovice 10, Gambrinus 12…), číslo za názvem piva se bere jako stupeň','Opraveno: po zavření klávesnice zůstával dole kus lišty a nešlo psát']],
  ['1.02','prosinec 2026',['Při otevřené klávesnici je seznam vidět a nová položka se sama ukáže a zvýrazní','Našeptávač zná pivo a alkohol (značky piv, víno, destiláty)','Hledání v našeptávači funguje i bez diakritiky (kureci → Kuřecí prsa)','Opraveno: dlouhý seznam se dal posouvat jen omezeně']],
@@ -575,11 +582,59 @@ $('pShare').onclick=async()=>{if(!ROD||!ROD.kod)return;const t=`Pojď do našeho
  try{if(navigator.share)await navigator.share({title:'Rodinný nákup',text:t,url:odkaz()});else{await navigator.clipboard.writeText(t+'\n'+odkaz());toast('Odkaz zkopírován')}}catch(e){}};
 $('pCopy').onclick=async()=>{if(!ROD||!ROD.kod)return;try{await navigator.clipboard.writeText(ROD.kod);toast('Kód zkopírován')}catch(e){toast(ROD.kod)}};
 
+// ==== tisk na Epson TM-P20II (ePOS-Print XML přes Wi-Fi, stejně jako RZ Scanner) ====
+const PRN_KEY='nakup.tiskarna';
+const prnHost=()=>(localStorage.getItem(PRN_KEY)||'').trim();
+const prnUrl=()=>{const h=prnHost();if(!h)return'';const b=/^https?:\/\//i.test(h)?h.replace(/\/+$/,''):'https://'+h;return b+'/cgi-bin/epos/service.cgi?devid=local_printer&timeout=10000'};
+const xe=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const tx=(t,o={})=>`<text align="${o.align||'left'}" em="${o.em?'true':'false'}" width="${o.w||1}" height="${o.h||1}">${xe(t)}</text>`;
+const COLS=32;
+// řádek „[ ] název ........ množství“, dlouhý název se zalomí
+const prnRow=(n,q)=>{const pre='[ ] ',room=COLS-pre.length-q.length-1,w=n.split(' '),L=[];let c='';
+ w.forEach(x=>{if(!c)c=x;else if((c+' '+x).length<=room)c+=' '+x;else{L.push(c);c=x}});if(c)L.push(c);
+ return L.map((l,i)=>i?'    '+l:pre+l+' '.repeat(Math.max(1,COLS-pre.length-l.length-q.length))+q).join('\n')+'\n'};
+function buildPrint(){const open=POL.filter(p=>!p.ok).sort((a,b)=>(a.kdy||0)-(b.kdy||0));
+ const G={};open.forEach(it=>{const o=best(it.n);(G[o?o.s:'']=G[o?o.s:'']||[]).push(it)});
+ const keys=Object.keys(G).filter(k=>k).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b,'cs'));if(G[''])keys.push('');
+ const d=new Date();let x=tx('NÁKUPNÍ SEZNAM\n',{align:'center',em:true,w:2,h:2});
+ x+=tx((ROD&&ROD.nazev||'Rodina')+' · '+d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+'\n',{align:'center'});
+ if(CENY&&CENY.u){const cd=cenyDen();x+=tx('akce na '+DNY[pd(cd).getDay()]+' '+dm(cd)+'\n',{align:'center'})}
+ let SUM=0;
+ for(const k of keys){const g=G[k];x+=tx('-'.repeat(COLS)+'\n');
+  if(k){const tot=g.reduce((a,it)=>{const z=odhad(it,best(it.n));return a+(z?z.c:0)},0);SUM+=tot;x+=tx(k.toUpperCase()+'\n',{em:true,w:2})+tx('nákup ≈ '+kc(Math.round(tot))+'\n')}
+  else x+=tx((keys.length>1?'KDEKOLI':'SEZNAM')+'\n',{em:true,w:2});
+  g.forEach(it=>{x+=tx(prnRow(it.n,qTxt(it)),{em:true});const o=k?best(it.n):null;
+   const sub=[o?o.c+(o.m?' / '+o.m:''):'',it.pozn||''].filter(Boolean).join(' · ');if(sub)x+=tx(wrapP(sub)+'\n')})}
+ x+=tx('-'.repeat(COLS)+'\n');
+ if(SUM)x+=tx('Akční položky celkem ≈ '+kc(Math.round(SUM))+'\n',{em:true});
+ x+=tx(open.length+' položek\n\n');x+=tx('Rodinný nákup · ver. '+VER+'\n',{align:'center'});
+ return x+'<feed unit="130"/>'}
+const wrapP=t=>{const w=t.split(' '),L=[];let c='';w.forEach(x=>{if(!c)c=x;else if((c+' '+x).length<=COLS-4)c+=' '+x;else{L.push(c);c=x}});if(c)L.push(c);return L.map(l=>'    '+l).join('\n')};
+async function prnSend(inner){const url=prnUrl();if(!url)return{ok:false,msg:'Nejdřív nastav IP adresu tiskárny v Nastavení.'};
+ const body='<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><epos-print xmlns="http://www.epson-pos.com/schemas/2011/03/epos-print">'+inner+'</epos-print></s:Body></s:Envelope>';
+ const go=async mode=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{method:'POST',mode,headers:{'Content-Type':'text/plain'},body,signal:c.signal});clearTimeout(t);return{r}}catch(e){clearTimeout(t);return{e}}};
+ // Content-Type text/plain = bez preflight dotazu, který malý server tiskárny neumí
+ const a=await go('cors');
+ if(a.r){try{const xml=new DOMParser().parseFromString(await a.r.text(),'text/xml'),el=xml.getElementsByTagName('response')[0];
+  if(el&&/^(1|true)$/i.test(el.getAttribute('success')||''))return{ok:true,msg:'✓ Vytištěno'};
+  if(el)return{ok:false,msg:'Tiskárna nahlásila chybu'+(el.getAttribute('code')?' ('+el.getAttribute('code')+')':'')}}catch(e){}}
+ // tiskárna neposílá CORS hlavičky → druhý pokus bez čtení odpovědi
+ const b=await go('no-cors');
+ if(b.r)return{ok:true,msg:'Odesláno na tiskárnu, zkontroluj výtisk'};
+ const h=prnHost().replace(/^https?:\/\//i,'').replace(/\/+$/,'');
+ return{ok:false,msg:b.e&&b.e.name==='AbortError'?'Tiskárna neodpověděla. Je zapnutá a telefon na její Wi-Fi?':'Spojení s tiskárnou selhalo. Otevři v Safari https://'+h+'/ a potvrď certifikát.'}}
+$('bTisk').onclick=async()=>{if(!prnHost()){toast('Nastav IP adresu tiskárny');$('bNast').click();setTimeout(()=>$('nPrn').focus(),300);return}
+ if(!POL.some(p=>!p.ok)){toast('Seznam je prázdný, není co tisknout');return}
+ $('bTisk').disabled=true;toast('Tisknu…');const r=await prnSend(buildPrint());$('bTisk').disabled=false;toast(r.msg)};
+$('nPrn').onchange=()=>{localStorage.setItem(PRN_KEY,$('nPrn').value.trim());$('nPrnNote').textContent='Uloženo. Na iPhonu jednou otevři v Safari https://'+($('nPrn').value.trim().replace(/^https?:\/\//i,'')||'IP')+' a potvrď certifikát.'};
+$('nPrnTest').onclick=async()=>{localStorage.setItem(PRN_KEY,$('nPrn').value.trim());$('nPrnNote').textContent='Testuju…';
+ const r=await prnSend(tx('Test spojení - Rodinný nákup\n',{align:'center'})+'<feed unit="40"/>');$('nPrnNote').textContent=r.ok?(r.msg==='✓ Vytištěno'?'✓ Tiskárna odpověděla, spojení funguje':r.msg):r.msg};
+
 // ==== nastavení ====
 $('bNast').onclick=()=>{const r=ROD||{},on=r.obchody||[];
  $('nInfo').innerHTML=`<svg viewBox="0 0 24 24" width="18" height="18" style="flex:none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Akce se přepočítají každý večer ve 22:00 na další den.${CENY&&CENY.u?' Poslední přepočet: '+new Date(CENY.u).toLocaleString('cs-CZ',{weekday:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</span>`;
  $('nObch').innerHTML=OBCHODY.map(([n])=>`<label class="row">${stTag(n)}<span style="flex:1"></span><input type="checkbox" class="sw" data-ob="${n}" ${on.includes(n)?'checked':''} aria-label="${n}"></label>`).join('');
- $('nNaz').value=r.nazev||'';$('nJm').value=myName();
+ $('nNaz').value=r.nazev||'';$('nPrn').value=prnHost();$('nJm').value=myName();
  $('nCl').innerHTML=CHANGELOG.map(([v,d,L])=>`<b>ver. ${v} · ${d}</b><ul style="margin:0;padding-left:18px">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('');
  $('nVer').textContent='Rodinný nákup · ver. '+VER;openSh('shNast')};
 $('nObch').onchange=e=>{const n=e.target.dataset.ob;if(!n)return;const on=new Set(ROD.obchody||[]);e.target.checked?on.add(n):on.delete(n);

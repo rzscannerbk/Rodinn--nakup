@@ -269,13 +269,14 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.00';
+const VER='1.01';
 const CHANGELOG=[
+ ['1.01','prosinec 2026',['Napojení na Firebase projekt Rodinný nákup']],
  ['1.00','prosinec 2026',['První verze: sdílený rodinný seznam, našeptávač, ceny z letáků 7 obchodů, detail položky, pozvánky kódem']]
 ];
 
-// ==== Firebase (doplnit konfiguraci z konzole Firebase) ====
-const FB_CFG={apiKey:'DOPLNIT',authDomain:'DOPLNIT.firebaseapp.com',projectId:'DOPLNIT',storageBucket:'DOPLNIT.appspot.com',messagingSenderId:'DOPLNIT',appId:'DOPLNIT'};
+// ==== Firebase ====
+const FB_CFG={apiKey:'AIzaSyDn1tDmRsEJJ0jAXEu8IODCQSFdefPyoGk',authDomain:'rodinny-nakup-a5926.firebaseapp.com',projectId:'rodinny-nakup-a5926',storageBucket:'rodinny-nakup-a5926.firebasestorage.app',messagingSenderId:'624378886708',appId:'1:624378886708:web:c2e9d6b89fc3ec9619e861'};
 const FB='https://www.gstatic.com/firebasejs/11.0.2/';
 const {initializeApp}=await import(FB+'firebase-app.js');
 const A=await import(FB+'firebase-auth.js');

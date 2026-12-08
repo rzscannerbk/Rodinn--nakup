@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function prihlasen() { return request.auth != null; }
+    function clen(rid) { return prihlasen() && request.auth.uid in get(/databases/$(db)/documents/rodiny/$(rid)).data.clenove; }
+
+    // u každého uživatele jen odkaz na jeho rodinu
+    match /uzivatele/{uid} {
+      allow read, write: if prihlasen() && request.auth.uid == uid;
+    }
+
+    match /rodiny/{rid} {
+      allow read: if prihlasen() && request.auth.uid in resource.data.clenove;
+      allow create: if prihlasen()
+        && request.resource.data.clenove == [request.auth.uid]
+        && request.resource.data.spravce == request.auth.uid;
+      // člen může měnit vše; nečlen se může jen přidat s platným kódem pozvánky
+      allow update: if prihlasen() && (
+        request.auth.uid in resource.data.clenove
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clenove', 'jmena', 'kodPouzit'])
+            && request.resource.data.clenove.hasAll(resource.data.clenove)
+            && request.resource.data.clenove.size() == resource.data.clenove.size() + 1
+            && request.auth.uid in request.resource.data.clenove
+            && request.resource.data.kodPouzit == resource.data.kod
+            && request.time.toMillis() < resource.data.kodDo));
+      allow delete: if false;
+
+      match /polozky/{id} {
+        allow read, write: if clen(rid);
+      }
+    }
+
+    // kód pozvánky → rodina (číst jde jen konkrétní kód, ne seznam)
+    match /pozvanky/{kod} {
+      allow get: if prihlasen();
+      allow create, update: if clen(request.resource.data.rid);
+      allow delete: if clen(resource.data.rid);
+    }
+
+    // názvy hledaného zboží pro noční přepočet cen (bez údajů o lidech)
+    match /hledane/{id} {
+      allow read: if true;
+      allow write: if prihlasen()
+        && request.resource.data.keys().hasOnly(['n', 't'])
+        && request.resource.data.n is string && request.resource.data.n.size() < 60;
+    }
+  }
+}

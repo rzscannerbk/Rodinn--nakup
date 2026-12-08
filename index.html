@@ -274,8 +274,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.02';
+const VER='1.03';
 const CHANGELOG=[
+ ['1.03','prosinec 2026',['Piva i po stupních (Krušovice 10, Gambrinus 12…), číslo za názvem piva se bere jako stupeň','Opraveno: po zavření klávesnice zůstával dole kus lišty a nešlo psát']],
  ['1.02','prosinec 2026',['Při otevřené klávesnici je seznam vidět a nová položka se sama ukáže a zvýrazní','Našeptávač zná pivo a alkohol (značky piv, víno, destiláty)','Hledání v našeptávači funguje i bez diakritiky (kureci → Kuřecí prsa)','Opraveno: dlouhý seznam se dal posouvat jen omezeně']],
  ['1.01','prosinec 2026',['Napojení na Firebase projekt Rodinný nákup']],
  ['1.00','prosinec 2026',['První verze: sdílený rodinný seznam, našeptávač, ceny z letáků 7 obchodů, detail položky, pozvánky kódem']]
@@ -324,7 +325,7 @@ const KAT={
 'Maso a ryby':'kuřecí prsa/g/500,kuřecí stehna/g/1000,celé kuře,krůtí prsa/g/500,mleté maso vepřové/g/500,mleté maso hovězí/g/500,vepřová krkovice/g/1000,vepřová panenka/g/500,vepřová plec/g/1000,hovězí zadní/g/500,šunka/bal,salám/bal,párky/bal,klobása,slanina/bal,špekáčky/bal,losos/g/300,treska/g/400,tuňák v konzervě,sardinky',
 'Trvanlivé':'mouka hladká/kg/1,mouka polohrubá/kg/1,mouka hrubá/kg/1,cukr krupice/kg/1,cukr moučka,sůl,rýže/kg/1,těstoviny/bal,špagety/bal,ovesné vločky/bal,müsli/bal,cornflakes/bal,olej/l/1,olivový olej/l/1,ocet,kečup,hořčice,majonéza,tatarská omáčka,med,džem,nutella,arašídové máslo,káva,instantní káva,čaj,kakao,rajčatový protlak,drcená rajčata,kukuřice v plechovce,fazole v plechovce,cizrna,čočka/bal,droždí,prášek do pečiva,vanilkový cukr,čokoláda na vaření,čokoláda,sušenky/bal,chipsy/bal,arašídy,vlašské ořechy,mandle,rozinky,strouhanka/bal,bujón/bal,koření',
 'Nápoje':'minerálka/ks/6,neperlivá voda/ks/6,džus/l/1,coca-cola,kofola,sirup,ledový čaj,energetický nápoj,mléko trvanlivé/l/1,rostlinné mléko/l/1',
-'Pivo a alkohol':'pivo/ks/4,nealkoholické pivo/ks/4,Plzeň/ks/4,Gambrinus/ks/4,Kozel/ks/4,Radegast/ks/4,Krušovice/ks/4,Staropramen/ks/4,Budvar/ks/4,Bernard/ks/4,Svijany/ks/4,Starobrno/ks/4,Birell/ks/4,radler/ks/4,cider/ks/4,víno červené,víno bílé,víno růžové,prosecco,sekt,šampaňské,rum,tuzemák,vodka,gin,whisky,slivovice,becherovka,fernet,jägermeister,griotka,vaječný likér,likér,aperol,svařené víno',
+'Pivo a alkohol':'pivo/ks/4,pivo 10/ks/4,pivo 11/ks/4,pivo 12/ks/4,ležák/ks/4,nealkoholické pivo/ks/4,Plzeň/ks/4,Birell/ks/4,radler/ks/4,cider/ks/4,Kozel černý/ks/4,Krušovice černé/ks/4,Budvar 33/ks/4,Radegast Ryze hořká 12/ks/4,'+['Gambrinus','Kozel','Radegast','Krušovice','Staropramen','Budvar','Bernard','Svijany','Starobrno','Velkopopovický Kozel','Ostravar','Litovel','Zubr','Holba','Rohozec'].flatMap(b=>[b,b+' 10',b+' 11',b+' 12']).map(x=>x+'/ks/4').join(',')+',víno červené,víno bílé,víno růžové,prosecco,sekt,šampaňské,rum,tuzemák,vodka,gin,whisky,slivovice,becherovka,fernet,jägermeister,griotka,vaječný likér,likér,aperol,svařené víno',
 'Mražené':'zmrzlina,mražená zelenina/bal,mražená pizza,hranolky/bal,rybí prsty/bal,mražené ovoce/bal',
 'Drogerie a domácnost':'toaletní papír/bal,papírové kapesníky/bal,kuchyňské utěrky/bal,prostředek na nádobí,tablety do myčky/bal,prací gel,prací prášek,aviváž,čistič na koupelnu,zubní pasta,zubní kartáček,šampon,sprchový gel,mýdlo,deodorant,vatové tyčinky/bal,pytle na odpadky/bal,alobal,potravinová fólie,pečicí papír,houbičky na nádobí/bal,baterie/bal,svíčky'
 };
@@ -453,21 +454,22 @@ function parse(t){t=t.trim().replace(/\s+/g,' ');let q=null,u=null,m;
  else if(m=t.match(new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s*'+U+'?$','i'))){t=m[1];q=num(m[2]);u=m[3]}
  return{n:t.charAt(0).toUpperCase()+t.slice(1),q,u:u&&u.toLowerCase()}}
 const casto=()=>(ROD&&ROD.casto)||{};
-function suggest(t){const p=parse(t),x=norm(p.n);if(!x)return[];const seen=new Set(),out=[];
+function suggest(t){const p=parse(t),x1=norm(t),x2=norm(p.n);if(!x1)return[];const seen=new Set(),out=[];
  const cand=[...Object.values(casto()).map(c=>({n:c.n,u:c.u,q:c.q,c:c.c||1,k:c.k})),...CAT];
+ const sc=(nn,x)=>!x?0:nn.startsWith(x)?3:nn.split(' ').some(w=>w.startsWith(x))?2:x.length>2&&nn.includes(x)?1:0;
  for(const c of cand){const s=slug(c.n);if(seen.has(s))continue;const nn=norm(c.n);
-  const sc=nn.startsWith(x)?3:nn.split(' ').some(w=>w.startsWith(x))?2:x.length>2&&nn.includes(x)?1:0;
-  if(!sc)continue;seen.add(s);out.push({...c,sc:sc+(c.c?Math.min(2,c.c/5)+.5:0)+(best(c.n)?.3:0)})}
+  const a=sc(nn,x1),b=x2!==x1?sc(nn,x2):0;if(!a&&!b)continue;seen.add(s);
+  out.push({...c,full:a>0,x:a?x1:x2,sc:(a?a+1.5:b)+(c.c?Math.min(2,c.c/5)+.5:0)+(best(c.n)?.3:0)})}
  return out.sort((a,b)=>b.sc-a.sc||a.n.localeCompare(b.n,'cs')).slice(0,4)}
 const hl=(n,x)=>{const i=norm(n).indexOf(x);return i<0?esc(n):esc(n.slice(0,i))+'<b>'+esc(n.slice(i,i+x.length))+'</b>'+esc(n.slice(i+x.length))};
 let SUG=[];
 function renderSug(){const t=$('q').value;SUG=t.trim()?suggest(t):[];const x=norm(parse(t).n);
  $('sug').innerHTML=SUG.map((c,i)=>{const o=best(c.n),ex=POL.find(p=>!p.ok&&slug(p.n)===slug(c.n));
-  return`<button type="button" class="sg" data-i="${i}"><span>${hl(c.n,x)}</span>${ex?`<small>už v seznamu · ${esc(qTxt(ex))}</small>`:o?stTag(o.s).replace('</span>',' '+esc(o.c)+'</span>'):c.c?'<small>často</small>':''}</button>`}).join('')}
+  return`<button type="button" class="sg" data-i="${i}"><span>${hl(c.n,c.x)}</span>${ex?`<small>už v seznamu · ${esc(qTxt(ex))}</small>`:o?stTag(o.s).replace('</span>',' '+esc(o.c)+'</span>'):c.c?'<small>často</small>':''}</button>`}).join('')}
 $('q').oninput=renderSug;
 $('sug').onpointerdown=e=>e.preventDefault(); // klávesnice zůstane otevřená
-$('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;const c=SUG[+b.dataset.i];const p=parse($('q').value);add({n:c.n,q:p.q??c.q??1,u:p.u||c.u||'ks',k:c.k})};
-$('addRow').onsubmit=e=>{e.preventDefault();const p=parse($('q').value);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));if(c)p.n=c.n;add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
+$('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;const c=SUG[+b.dataset.i];const p=parse($('q').value);add(c.full?{n:c.n,q:c.q??1,u:c.u||'ks',k:c.k}:{n:c.n,q:p.q??c.q??1,u:p.u||c.u||'ks',k:c.k})};
+$('addRow').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t)return;const cf=CATS[slug(t)]||Object.values(casto()).find(c=>slug(c.n)===slug(t));if(cf){add({n:cf.n,q:cf.q??1,u:cf.u||'ks',k:cf.k||''});return}const p=parse(t);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));if(c)p.n=c.n;add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
 async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCase()+n.slice(1);JUST={s:slug(n),t:Date.now()+1500};$('q').value='';renderSug();
  const s=slug(n),ex=POL.find(p=>!p.ok&&slug(p.n)===s);
  try{if(ex){const nq=(ex.u===u?(+ex.q||0)+q:q);await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',ex.id),{q:nq,u});toast(n+': teď '+qTxt({q:nq,u}))}
@@ -477,7 +479,13 @@ async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCas
  }catch(e){console.error(e);toast('Nepovedlo se přidat')}}
 
 // iPhone: spodní panel nad klávesnicí
-if(window.visualViewport){const vv=visualViewport,el=$('vSeznam'),fix=()=>{const kb=innerHeight-vv.height>100;el.style.top=vv.offsetTop+'px';el.style.height=vv.height+'px';el.style.bottom='auto';el.classList.toggle('kb',kb)};vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);fix()}
+if(window.visualViewport){const vv=visualViewport,el=$('vSeznam'),kbOpen=()=>innerHeight-vv.height>100,
+ fix=()=>{const kb=kbOpen();if(!kb&&(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop)){window.scrollTo(0,0);document.body.scrollTop=0}
+  el.style.top=(kb?vv.offsetTop:0)+'px';el.style.height=(kb?vv.height:innerHeight)+'px';el.style.bottom='auto';el.classList.toggle('kb',kb)},
+ settle=()=>[0,80,250,500,900].forEach(d=>setTimeout(fix,d));
+ vv.addEventListener('resize',()=>{fix();if(!kbOpen())settle()});vv.addEventListener('scroll',fix);
+ window.addEventListener('scroll',()=>{if(!kbOpen())fix()});
+ $('q').addEventListener('blur',settle);$('q').addEventListener('focus',settle);window.addEventListener('orientationchange',settle);fix()}
 
 // ==== detail položky ====
 let DET=null;

@@ -14,11 +14,11 @@ const slug = s => norm(s).replace(/ /g, '-');
 const num = t => parseFloat(String(t).replace(/\s/g, '').replace(/[^\d,.]/g, '').replace(',', '.'));
 
 function katalog() {
-  const m = html.match(/const KAT=\{([\s\S]*?)\n\};/);
+  const m = html.match(/const KAT=(\{[\s\S]*?\n\});/);
   if (!m) throw new Error('V index.html chybí KAT');
+  const KAT = require('vm').runInNewContext('(' + m[1] + ')');
   const out = [];
-  for (const [, k, v] of m[1].matchAll(/'([^']+)':'([^']+)'/g))
-    v.split(',').forEach(x => out.push({ n: x.split('/')[0], k }));
+  for (const [k, v] of Object.entries(KAT)) v.split(',').forEach(x => out.push({ n: x.split('/')[0], k }));
   return out;
 }
 

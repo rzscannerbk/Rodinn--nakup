@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#F5F6F4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <style>
 :root{--g:#1F7A4D;--gd:#145C39;--gl:#E3EFE7;--gx:#EEF5F0;--bg:#F5F6F4;--t:#17201B;--m:#5B6660;--l:#EEF0EE;--b:#C9D0CB;--r:#B3261E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:15px}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:var(--bg);color:var(--t);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:15px}
 body{overscroll-behavior:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -114,7 +114,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .stp.p{background:var(--g);border-color:var(--g);color:#fff}
 .stp svg{width:18px;height:18px;stroke-width:2.4}
 #dQ{min-width:44px;text-align:center;font-size:18px;font-weight:700;border:0;background:none;width:70px;outline:0}
-#dU{height:44px;border-radius:12px;border:1px solid var(--b);background:#fff;padding:0 8px}
+#dU{font-size:16px;height:44px;border-radius:12px;border:1px solid var(--b);background:#fff;padding:0 8px}
 textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 .of{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--l)}
 .of:first-child{border-top:0}
@@ -210,7 +210,7 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
     </div>
     <label class="card" style="padding:10px 14px;display:flex;flex-direction:column;gap:4px">
       <span style="font-size:12px;font-weight:600;color:var(--m)">Poznámka</span>
-      <textarea id="dPoz" rows="2" maxlength="200" placeholder="např. velké balení, bez laktózy" style="border:0;outline:0;resize:none;background:transparent;font-size:15px;padding:0"></textarea>
+      <textarea id="dPoz" rows="2" maxlength="200" placeholder="např. velké balení, bez laktózy" style="border:0;outline:0;resize:none;background:transparent;font-size:16px;padding:0"></textarea>
     </label>
     <div class="lbl" id="dAkL"></div>
     <div class="card" id="dAk"></div>
@@ -231,7 +231,8 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
   </div>
   <div class="shb">
     <div class="card" style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px">
-      <div class="sub">Kód pozvánky</div>
+      <div id="pQr" style="min-height:205px;display:flex;align-items:center;justify-content:center"></div>
+      <div class="sub" id="pQrT">Naskenuj fotoaparátem telefonu, nebo zadej kód</div>
       <div class="kod" id="pKod">…</div>
       <div class="sub" id="pDo"></div>
       <div style="display:flex;gap:10px;width:100%;margin-top:6px">
@@ -274,8 +275,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.03';
+const VER='1.04';
 const CHANGELOG=[
+ ['1.04','prosinec 2026',['QR kód pro přidání člena rodiny','Aplikace se už nedá přibližovat prsty ani dvojitým klepnutím']],
  ['1.03','prosinec 2026',['Piva i po stupních (Krušovice 10, Gambrinus 12…), číslo za názvem piva se bere jako stupeň','Opraveno: po zavření klávesnice zůstával dole kus lišty a nešlo psát']],
  ['1.02','prosinec 2026',['Při otevřené klávesnici je seznam vidět a nová položka se sama ukáže a zvýrazní','Našeptávač zná pivo a alkohol (značky piv, víno, destiláty)','Hledání v našeptávači funguje i bez diakritiky (kureci → Kuřecí prsa)','Opraveno: dlouhý seznam se dal posouvat jen omezeně']],
  ['1.01','prosinec 2026',['Napojení na Firebase projekt Rodinný nákup']],
@@ -516,15 +518,59 @@ $('dSave').onclick=async()=>{const n=$('dN').value.trim();if(!n){toast('Položka
 $('dDel').onclick=async()=>{closeSh();try{await F.deleteDoc(F.doc(db,'rodiny',RID,'polozky',DET.id))}catch(e){toast('Nepovedlo se smazat')}};
 
 // ==== pozvánka ====
+// QR kód (bajtový režim, oprava chyb M, verze 1–10) → matice 0/1
+function qrMatrix(text){
+ const data=[...new TextEncoder().encode(text)];
+ const ECC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+ const rawMod=v=>{let r=(16*v+128)*v+64;if(v>=2){const na=Math.floor(v/7)+2;r-=(25*na-10)*na-55;if(v>=7)r-=36}return r};
+ const cap=v=>Math.floor(rawMod(v)/8)-ECC[v]*NB[v];
+ let v=1;while(v<=10&&4+(v<10?8:16)+data.length*8>cap(v)*8)v++;
+ if(v>10)throw new Error('Text je pro QR kód moc dlouhý');
+ const bb=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bb.push((x>>>i)&1)};
+ put(4,4);put(data.length,v<10?8:16);data.forEach(b=>put(b,8));
+ const cb=cap(v)*8;put(0,Math.min(4,cb-bb.length));put(0,(8-bb.length%8)%8);
+ for(let p=0xEC;bb.length<cb;p^=0xEC^0x11)put(p,8);
+ const dc=[];for(let i=0;i<bb.length;i+=8){let x=0;for(let j=0;j<8;j++)x=x<<1|bb[i+j];dc.push(x)}
+ const ex=[],lg=[];for(let i=0,x=1;i<255;i++){ex[i]=x;lg[x]=i;x<<=1;if(x&256)x^=0x11D}
+ const mul=(a,b)=>a&&b?ex[(lg[a]+lg[b])%255]:0,deg=ECC[v];
+ let gen=[1];for(let i=0;i<deg;i++){const n=new Array(gen.length+1).fill(0);for(let j=0;j<gen.length;j++){n[j]^=gen[j];n[j+1]^=mul(gen[j],ex[i])}gen=n}
+ const rs=d=>{const r=new Array(deg).fill(0);for(const b of d){const f=b^r.shift();r.push(0);for(let i=0;i<deg;i++)r[i]^=mul(gen[i+1],f)}return r};
+ const nb=NB[v],raw=Math.floor(rawMod(v)/8),nShort=nb-raw%nb,sl=Math.floor(raw/nb),B=[];
+ for(let i=0,k=0;i<nb;i++){const l=sl-deg+(i<nShort?0:1),d=dc.slice(k,k+l);k+=l;B.push([d,rs(d)])}
+ const cw=[];for(let i=0;i<=sl-deg;i++)B.forEach(([d])=>{if(i<d.length)cw.push(d[i])});
+ for(let i=0;i<deg;i++)B.forEach(([,e])=>cw.push(e[i]));
+ const N=v*4+17,M=[...Array(N)].map(()=>new Array(N).fill(0)),F=[...Array(N)].map(()=>new Array(N).fill(false));
+ const set=(x,y,b)=>{M[y][x]=b?1:0;F[y][x]=true};
+ for(let i=0;i<N;i++){set(6,i,i%2==0);set(i,6,i%2==0)}
+ const fin=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<N&&y>=0&&y<N)set(x,y,d!=2&&d!=4)}};
+ fin(3,3);fin(N-4,3);fin(3,N-4);
+ if(v>1){const na=Math.floor(v/7)+2,st=Math.ceil((v*4+4)/(na*2-2))*2,P=[6];for(let i=0,p=N-7;i<na-1;i++,p-=st)P.splice(1,0,p);
+  P.forEach((a,i)=>P.forEach((b,j)=>{if((!i&&!j)||(!i&&j==na-1)||(i==na-1&&!j))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}))}
+ const fmt=m=>{const d=m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const bits=((d<<10)|r)^0x5412,g=i=>(bits>>>i)&1;
+  for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+  for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,1)};
+ fmt(0);
+ if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const bits=v<<12|r;for(let i=0;i<18;i++){const b=(bits>>>i)&1,a=N-11+i%3,c=Math.floor(i/3);set(a,c,b);set(c,a,b)}}
+ for(let r=N-1,i=0;r>=1;r-=2){if(r==6)r=5;for(let k=0;k<N;k++)for(let j=0;j<2;j++){const x=r-j,y=((r+1)&2)==0?N-1-k:k;if(!F[y][x]&&i<cw.length*8){M[y][x]=(cw[i>>>3]>>>(7-(i&7)))&1;i++}}}
+ const MF=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+ const ap=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]^=1};
+ const pen=()=>{let p=0,dark=0;for(let a=0;a<2;a++)for(let i=0;i<N;i++){let run=1;for(let j=1;j<=N;j++){const c=j<N?(a?M[j][i]:M[i][j]):-1,pr=a?M[j-1][i]:M[i][j-1];if(c===pr)run++;else{if(run>=5)p+=run-2;run=1}}}
+  for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const c=M[y][x];if(c==M[y][x+1]&&c==M[y+1][x]&&c==M[y+1][x+1])p+=3}
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)dark+=M[y][x];return p+Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10};
+ let bm=0,bp=1e9;for(let m=0;m<8;m++){ap(m);fmt(m);const p=pen();if(p<bp){bp=p;bm=m}ap(m)}
+ ap(bm);fmt(bm);return M}
+const qrSvg=(text,px=4)=>{const M=qrMatrix(text),N=M.length,q=4;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+q} ${y+q}h1v1h-1z`}));
+ return`<svg viewBox="0 0 ${N+2*q} ${N+2*q}" width="${(N+2*q)*px}" height="${(N+2*q)*px}" shape-rendering="crispEdges" role="img" aria-label="QR kód pozvánky"><rect width="100%" height="100%" fill="#fff" stroke="none"/><path d="${d}" fill="#17201B" stroke="none"/></svg>`};
+
 $('bPozvat').onclick=async()=>{openSh('shPozvat');renderPozvat();
  if(!ROD||!ROD.kod||!(ROD.kodDo>Date.now()+3600e3)){const k=novyKod(),kdo=Date.now()+24*3600e3;
   try{await F.setDoc(F.doc(db,'pozvanky',k),{rid:RID,do:kdo});await F.updateDoc(F.doc(db,'rodiny',RID),{kod:k,kodDo:kdo})}catch(e){console.error(e);toast('Kód se nepodařilo vytvořit')}}};
-function renderPozvat(){const r=ROD||{},jm=r.jmena||{};$('pKod').textContent=r.kod&&r.kodDo>Date.now()?r.kod:'…';
+const odkaz=()=>location.origin+location.pathname+'?kod='+encodeURIComponent(ROD.kod);
+function renderPozvat(){const r=ROD||{},jm=r.jmena||{};const ok=r.kod&&r.kodDo>Date.now();if($('pQr').dataset.k!==(ok?r.kod:'')){$('pQr').dataset.k=ok?r.kod:'';$('pQr').innerHTML=ok?qrSvg(odkaz(),5):''}$('pKod').textContent=r.kod&&r.kodDo>Date.now()?r.kod:'…';
  $('pDo').textContent=r.kodDo>Date.now()?'Platí do '+new Date(r.kodDo).toLocaleString('cs-CZ',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
  $('pClen').innerHTML=(r.clenove||[]).map(u=>`<div class="row"><span class="av" style="border:0">${esc((jm[u]||'?').charAt(0).toUpperCase())}</span><div class="f"><div>${esc(jm[u]||'Člen')}</div><small>${[u===r.spravce?'založil(a) seznam':'',u===U.uid?'ty':''].filter(Boolean).join(' · ')}</small></div>${r.spravce===U.uid&&u!==U.uid?`<button class="btn red" style="height:36px;font-size:13px;padding:0 12px" data-rm="${esc(u)}">Odebrat</button>`:''}</div>`).join('')}
 $('pClen').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const u=b.dataset.rm;if(!confirm('Odebrat '+((ROD.jmena||{})[u]||'člena')+' z rodiny?'))return;
  try{await F.updateDoc(F.doc(db,'rodiny',RID),{clenove:F.arrayRemove(u)})}catch(x){toast('Nepovedlo se odebrat')}};
-const odkaz=()=>location.origin+location.pathname+'?kod='+encodeURIComponent(ROD.kod);
 $('pShare').onclick=async()=>{if(!ROD||!ROD.kod)return;const t=`Pojď do našeho nákupního seznamu „${ROD.nazev||'Rodina'}“. Kód: ${ROD.kod}`;
  try{if(navigator.share)await navigator.share({title:'Rodinný nákup',text:t,url:odkaz()});else{await navigator.clipboard.writeText(t+'\n'+odkaz());toast('Odkaz zkopírován')}}catch(e){}};
 $('pCopy').onclick=async()=>{if(!ROD||!ROD.kod)return;try{await navigator.clipboard.writeText(ROD.kod);toast('Kód zkopírován')}catch(e){toast(ROD.kod)}};
@@ -543,6 +589,9 @@ $('nJm').onchange=()=>{const j=$('nJm').value.trim();if(j)F.updateDoc(F.doc(db,'
 $('nLeave').onclick=async()=>{if(!confirm('Opravdu opustit rodinný seznam? Pro návrat budeš potřebovat nový kód.'))return;
  try{stopSubs();await F.updateDoc(F.doc(db,'rodiny',RID),{clenove:F.arrayRemove(U.uid)});await F.setDoc(F.doc(db,'uzivatele',U.uid),{rid:null});RID=null;ROD=null;POL=[];closeSh();$('rJm').value=myName();show('vRodina')}catch(e){toast('Nepovedlo se')}};
 
+// zákaz přibližování dvěma prsty (iPhone ignoruje user-scalable); dvojité klepnutí řeší touch-action
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
 // ceny se obnoví i při návratu do aplikace
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RID)loadCeny()});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');

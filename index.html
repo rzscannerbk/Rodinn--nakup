@@ -15,12 +15,16 @@
 <style>
 :root{--g:#1F7A4D;--gd:#145C39;--gl:#E3EFE7;--gx:#EEF5F0;--bg:#F5F6F4;--t:#17201B;--m:#5B6660;--l:#EEF0EE;--b:#C9D0CB;--r:#B3261E}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:15px}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:15px}
 body{overscroll-behavior:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--g)}
 .hid{display:none!important}
+#vSeznam.kb #strip{display:none}
+#vSeznam.kb #hd{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:6px}
+.it.new{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{background:#DCEFE3}100%{background:#fff}}
 .v{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
 .pad{padding:calc(env(safe-area-inset-top) + 16px) 20px 20px}
 h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.5px}
@@ -58,6 +62,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #strip{margin:0 20px;display:flex;align-items:center;gap:8px;font-size:12px;color:#1F5A3C;background:var(--gl);border-radius:10px;padding:9px 12px}
 #strip svg{width:14px;height:14px;flex:none}
 #list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px}
+#list>*{flex-shrink:0}
 .gh{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .gh small{font-size:12px;color:var(--m)}
 .gh b.kd{font-size:12px;font-weight:600;color:var(--m)}
@@ -269,8 +274,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.01';
+const VER='1.02';
 const CHANGELOG=[
+ ['1.02','prosinec 2026',['Při otevřené klávesnici je seznam vidět a nová položka se sama ukáže a zvýrazní','Našeptávač zná pivo a alkohol (značky piv, víno, destiláty)','Hledání v našeptávači funguje i bez diakritiky (kureci → Kuřecí prsa)','Opraveno: dlouhý seznam se dal posouvat jen omezeně']],
  ['1.01','prosinec 2026',['Napojení na Firebase projekt Rodinný nákup']],
  ['1.00','prosinec 2026',['První verze: sdílený rodinný seznam, našeptávač, ceny z letáků 7 obchodů, detail položky, pozvánky kódem']]
 ];
@@ -317,7 +323,8 @@ const KAT={
 'Mléčné a vejce':'mléko/l/2,máslo,jogurt bílý,řecký jogurt,skyr bílý,tvaroh,smetana ke šlehání,zakysaná smetana,crème fraîche,eidam plátky/bal,gouda,mozzarella,parmazán,cottage,lučina,niva,kefír,acidofilní mléko,pomazánkové máslo,vejce/ks/10,ovocné jogurty/ks/4,pudink,termix',
 'Maso a ryby':'kuřecí prsa/g/500,kuřecí stehna/g/1000,celé kuře,krůtí prsa/g/500,mleté maso vepřové/g/500,mleté maso hovězí/g/500,vepřová krkovice/g/1000,vepřová panenka/g/500,vepřová plec/g/1000,hovězí zadní/g/500,šunka/bal,salám/bal,párky/bal,klobása,slanina/bal,špekáčky/bal,losos/g/300,treska/g/400,tuňák v konzervě,sardinky',
 'Trvanlivé':'mouka hladká/kg/1,mouka polohrubá/kg/1,mouka hrubá/kg/1,cukr krupice/kg/1,cukr moučka,sůl,rýže/kg/1,těstoviny/bal,špagety/bal,ovesné vločky/bal,müsli/bal,cornflakes/bal,olej/l/1,olivový olej/l/1,ocet,kečup,hořčice,majonéza,tatarská omáčka,med,džem,nutella,arašídové máslo,káva,instantní káva,čaj,kakao,rajčatový protlak,drcená rajčata,kukuřice v plechovce,fazole v plechovce,cizrna,čočka/bal,droždí,prášek do pečiva,vanilkový cukr,čokoláda na vaření,čokoláda,sušenky/bal,chipsy/bal,arašídy,vlašské ořechy,mandle,rozinky,strouhanka/bal,bujón/bal,koření',
-'Nápoje':'minerálka/ks/6,neperlivá voda/ks/6,džus/l/1,coca-cola,sirup,pivo/ks/4,víno,mléko trvanlivé/l/1,rostlinné mléko/l/1',
+'Nápoje':'minerálka/ks/6,neperlivá voda/ks/6,džus/l/1,coca-cola,kofola,sirup,ledový čaj,energetický nápoj,mléko trvanlivé/l/1,rostlinné mléko/l/1',
+'Pivo a alkohol':'pivo/ks/4,nealkoholické pivo/ks/4,Plzeň/ks/4,Gambrinus/ks/4,Kozel/ks/4,Radegast/ks/4,Krušovice/ks/4,Staropramen/ks/4,Budvar/ks/4,Bernard/ks/4,Svijany/ks/4,Starobrno/ks/4,Birell/ks/4,radler/ks/4,cider/ks/4,víno červené,víno bílé,víno růžové,prosecco,sekt,šampaňské,rum,tuzemák,vodka,gin,whisky,slivovice,becherovka,fernet,jägermeister,griotka,vaječný likér,likér,aperol,svařené víno',
 'Mražené':'zmrzlina,mražená zelenina/bal,mražená pizza,hranolky/bal,rybí prsty/bal,mražené ovoce/bal',
 'Drogerie a domácnost':'toaletní papír/bal,papírové kapesníky/bal,kuchyňské utěrky/bal,prostředek na nádobí,tablety do myčky/bal,prací gel,prací prášek,aviváž,čistič na koupelnu,zubní pasta,zubní kartáček,šampon,sprchový gel,mýdlo,deodorant,vatové tyčinky/bal,pytle na odpadky/bal,alobal,potravinová fólie,pečicí papír,houbičky na nádobí/bal,baterie/bal,svíčky'
 };
@@ -404,8 +411,9 @@ function startRodina(rid){stopSubs();RID=rid;show('vSeznam');render();
 // ==== vykreslení seznamu ====
 const qTxt=it=>{const q=+it.q||1,u=it.u||'ks';if(u==='g'&&q>=1000)return fmt(q/1000,2)+' kg';if(u==='ml'&&q>=1000)return fmt(q/1000,2)+' l';return fmt(q,2)+' '+u};
 const CHK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+let JUST=null;
 const itemHtml=it=>{const o=it.ok?null:best(it.n);const sub=[o?offTxt(o):'',it.pozn?esc(it.pozn):'',it.ok?'koupil(a) '+esc(it.okKdo||''):(!o&&it.kdo?'přidal(a) '+esc(it.kdo):'')].filter(Boolean).join(' · ');
- return`<div class="it ${it.ok?'ok':''}" data-id="${it.id}"><button class="ck" data-ck aria-label="${it.ok?'Vrátit do seznamu':'Koupeno'}: ${esc(it.n)}"><i>${CHK}</i></button><button class="nm" data-det><div>${esc(it.n)}</div>${sub?`<small>${sub}</small>`:''}</button><b class="q">${esc(qTxt(it))}</b></div>`};
+ return`<div class="it ${it.ok?'ok':''}" data-id="${it.id}" data-s="${slug(it.n)}"><button class="ck" data-ck aria-label="${it.ok?'Vrátit do seznamu':'Koupeno'}: ${esc(it.n)}"><i>${CHK}</i></button><button class="nm" data-det><div>${esc(it.n)}</div>${sub?`<small>${sub}</small>`:''}</button><b class="q">${esc(qTxt(it))}</b></div>`};
 function render(){
  if(!U||!RID)return;
  const r=ROD||{};const jm=r.jmena||{};const cl=(r.clenove||[]).slice(0,3);
@@ -427,6 +435,7 @@ function render(){
  $('sumL').textContent=`Akční položky celkem · v košíku ${done.length} z ${POL.length}`;
  $('sumP').textContent=SUM?'≈ '+kc(Math.round(SUM)):'–';
  const bc=$('bClear');if(bc)bc.onclick=clearDone;
+ if(JUST&&Date.now()<JUST.t){const r=$('list').querySelector(`.it:not(.ok)[data-s="${JUST.s}"]`);if(r){r.classList.add('new');const L=$('list'),a=r.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.bottom>b.bottom-10)L.scrollTop+=a.bottom-b.bottom+14;else if(a.top<b.top+10)L.scrollTop-=b.top-a.top+14}}
  if($('shPozvat').classList.contains('on'))renderPozvat();
 }
 $('list').onclick=e=>{const row=e.target.closest('.it');if(!row)return;const it=POL.find(p=>p.id===row.dataset.id);if(!it)return;
@@ -458,8 +467,8 @@ function renderSug(){const t=$('q').value;SUG=t.trim()?suggest(t):[];const x=nor
 $('q').oninput=renderSug;
 $('sug').onpointerdown=e=>e.preventDefault(); // klávesnice zůstane otevřená
 $('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;const c=SUG[+b.dataset.i];const p=parse($('q').value);add({n:c.n,q:p.q??c.q??1,u:p.u||c.u||'ks',k:c.k})};
-$('addRow').onsubmit=e=>{e.preventDefault();const p=parse($('q').value);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
-async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCase()+n.slice(1);$('q').value='';renderSug();
+$('addRow').onsubmit=e=>{e.preventDefault();const p=parse($('q').value);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));if(c)p.n=c.n;add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
+async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCase()+n.slice(1);JUST={s:slug(n),t:Date.now()+1500};$('q').value='';renderSug();
  const s=slug(n),ex=POL.find(p=>!p.ok&&slug(p.n)===s);
  try{if(ex){const nq=(ex.u===u?(+ex.q||0)+q:q);await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',ex.id),{q:nq,u});toast(n+': teď '+qTxt({q:nq,u}))}
   else await F.addDoc(F.collection(db,'rodiny',RID,'polozky'),{n,q,u,k:k||'',pozn:'',ok:false,kdo:myName(),kdy:Date.now()});
@@ -468,7 +477,7 @@ async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCas
  }catch(e){console.error(e);toast('Nepovedlo se přidat')}}
 
 // iPhone: spodní panel nad klávesnicí
-if(window.visualViewport){const vv=visualViewport,fix=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);$('vSeznam').style.bottom=kb+'px'};vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix)}
+if(window.visualViewport){const vv=visualViewport,el=$('vSeznam'),fix=()=>{const kb=innerHeight-vv.height>100;el.style.top=vv.offsetTop+'px';el.style.height=vv.height+'px';el.style.bottom='auto';el.classList.toggle('kb',kb)};vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);fix()}
 
 // ==== detail položky ====
 let DET=null;

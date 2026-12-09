@@ -6,7 +6,7 @@
 
 # Část A: ceny pro zboží ze seznamů (každou noc)
 
-Cíl: do `ceny.json` zapsat **akční** nabídky platné **zítra** pro zboží, které rodiny mají v seznamech, z obchodů **Kaufland, Lidl, Albert, Billa, Globus, Penny, COOP**. Aplikace z nich ukáže nejlevnější obchod, odhad ceny nákupu a v detailu položky všechny akce a historii cen.
+Cíl: do `ceny.json` zapsat **akční** nabídky platné **zítra** pro zboží, které rodiny mají v seznamech, z obchodů **Kaufland, Lidl, Albert, Billa, Penny, COOP**. Aplikace z nich ukáže nejlevnější obchod, odhad ceny nákupu a v detailu položky všechny akce a historii cen.
 
 ## Postup
 
@@ -21,7 +21,7 @@ Cíl: do `ceny.json` zapsat **akční** nabídky platné **zítra** pro zboží,
    - jinak WebSearch `kupi.cz sleva <zboží>`, případně letáky obchodů.
    - Šetři volání: jedna stránka často pokryje víc položek.
 4. Ber jen nabídky, které:
-   - jsou z uvedených 7 obchodů (Penny Market zapisuj jako `Penny`, COOP / Jednota jako `COOP`),
+   - jsou z uvedených 6 obchodů (Penny Market zapisuj jako `Penny`, COOP / Jednota jako `COOP`),
    - **platí zítra** (začínají nejpozději zítra, končí nejdřív zítra),
    - odpovídají zboží (kuřecí prsa = prsní řízky/filety, ne obalované ani marinované; jiná tučnost, mleté místo celých apod. **vynech**),
    - **nemají podmínku množství** („při koupi 2 ks“, „od 12 ks“) – ty vynech,

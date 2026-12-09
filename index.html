@@ -305,8 +305,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.07';
+const VER='1.08';
 const CHANGELOG=[
+ ['1.08','prosinec 2026',['Globus odstraněn z nabídky, akcí i nočního hledání']],
  ['1.07','prosinec 2026',['Přehled akcí ukazuje celé letáky (potraviny a drogerie) rozdělené podle kategorií, nahoře zboží, které kupujete','Celé letáky se stahují v noci před pondělím, středou a čtvrtkem','Opraveno: „levněji v…“ se ukáže jen při opravdu nižší ceně za kg/l/ks']],
  ['1.06','prosinec 2026',['Klepnutím na obchod (nebo na zelený pruh) se ukážou všechny akce v obchodech, jdou rovnou přidat do seznamu','U akce je vidět, když je jinde levněji']],
  ['1.05','prosinec 2026',['Tisk seznamu na tiskárnu Epson TM-P20II (jako v RZ Scanneru): tlačítko tiskárny nahoře, IP adresa v Nastavení']],
@@ -346,7 +347,7 @@ const closeSh=()=>document.querySelectorAll('.sh.on').forEach(s=>s.classList.rem
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSh);
 
 // ==== obchody ====
-const OBCHODY=[['Kaufland','#E10915','#fff'],['Lidl','#0050AA','#fff'],['Albert','#0A7A3B','#fff'],['Billa','#C8102E','#fff'],['Globus','#FFD100','#17201B'],['Penny','#CD1719','#fff'],['COOP','#A6D16A','#17201B']];
+const OBCHODY=[['Kaufland','#E10915','#fff'],['Lidl','#0050AA','#fff'],['Albert','#0A7A3B','#fff'],['Billa','#C8102E','#fff'],['Penny','#CD1719','#fff'],['COOP','#A6D16A','#17201B']];
 const OB=Object.fromEntries(OBCHODY.map(([n,b,f])=>[n,{b,f}]));
 const stTag=s=>{const o=OB[s]||{b:'#5B6660',f:'#fff'};return`<span class="st" style="background:${o.b};color:${o.f}">${esc(s)}</span>`};
 const vLokale={Kaufland:'v Kauflandu',Lidl:'v Lidlu',Albert:'v Albertu',Billa:'v Bille',Globus:'v Globusu',Penny:'v Penny',COOP:'v COOPu'};
@@ -394,7 +395,7 @@ const offersRaw=n=>{if(!CENY||!CENY.p)return[];const s=slug(n);let L=CENY.p[s];
  if(!L){const w=s.split('-');for(let i=w.length-1;i>0&&!L;i--)L=CENY.p[w.slice(0,i).join('-')]}
  L=Array.isArray(L)?L:L?[L]:[];const ls=LETMAP[s]||(CATS[s]?[]:LETMAP[(matchCat(n)||{}).s]||[]);
  return[...L,...ls.filter(o=>!L.some(p=>p.s===o.s))]};
-const offers=n=>{const d=cenyDen(),on=(ROD&&ROD.obchody)||OBCHODY.map(o=>o[0]);
+const offers=n=>{const d=cenyDen(),on=((ROD&&ROD.obchody)||OBCHODY.map(o=>o[0])).filter(x=>OB[x]);
  return offersRaw(n).filter(o=>o&&o.s&&on.includes(o.s)&&(!o.do||o.do>=d)&&(!o.od||o.od<=d)).map(o=>({...o,up:unitPrice(o)})).sort((a,b)=>((a.up||{}).v??1e9)-((b.up||{}).v??1e9))};
 const best=n=>offers(n)[0]||null;
 // odhad ceny položky: balení se kupují celá; cena za 1 kg / 100 g úměrně váze
@@ -561,7 +562,7 @@ $('dDel').onclick=async()=>{closeSh();try{await F.deleteDoc(F.doc(db,'rodiny',RI
 
 // ==== akce v obchodech ====
 // všechny nabídky z ceny.json platné v den nákupu, rozdělené podle obchodů
-function akceVse(){const d=cenyDen(),on=(ROD&&ROD.obchody)||OBCHODY.map(o=>o[0]),R={};
+function akceVse(){const d=cenyDen(),on=((ROD&&ROD.obchody)||OBCHODY.map(o=>o[0])).filter(x=>OB[x]),R={};
  if(!CENY||!CENY.p)return R;
  for(const[k,L]of Object.entries(CENY.p))(Array.isArray(L)?L:[L]).forEach(o=>{if(!o||!o.s||!on.includes(o.s)||(o.do&&o.do<d)||(o.od&&o.od>d))return;
   const c=CATS[k]||Object.values(casto()).find(c=>slug(c.n)===k);const n=c?c.n:k.replace(/-/g,' ').replace(/^./,x=>x.toUpperCase());

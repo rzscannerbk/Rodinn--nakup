@@ -9,7 +9,7 @@
 //   node tools/ceny.js letaky     → kontrola letaky.json
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const OBCHODY = ['Kaufland', 'Lidl', 'Albert', 'Billa', 'Globus', 'Penny', 'COOP'];
+const OBCHODY = ['Kaufland', 'Lidl', 'Albert', 'Billa', 'Penny', 'COOP'];
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -47,7 +47,7 @@ async function hledane() {
 }
 
 const zitra = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Prague' })); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-// velký běh: zítra začínají nové letáky (pondělí Lidl, středa Albert/Billa/Penny/COOP, čtvrtek Kaufland/Globus/Lidl)
+// velký běh: zítra začínají nové letáky (pondělí Lidl, středa Albert/Billa/Penny/COOP, čtvrtek Kaufland/Lidl)
 const velky = d => [1, 3, 4].includes(new Date(d + 'T12:00:00').getDay());
 const KATEGORIE = {
   'ovoce-a-zelenina': 'Ovoce a zelenina', 'pecivo': 'Pečivo', 'mlecne-vyrobky-a-vejce': 'Mléčné a vejce',
@@ -56,7 +56,7 @@ const KATEGORIE = {
   'sladkosti-a-slane-snacky': 'Sladkosti a snacky', 'nealko-napoje': 'Nápoje', 'alkohol': 'Pivo a alkohol',
   'drogerie': 'Drogerie a domácnost'
 };
-const OBCHOD_SLUG = { Kaufland: 'kaufland', Lidl: 'lidl', Albert: 'albert', Billa: 'billa', Globus: 'globus', Penny: 'penny-market', COOP: 'coop' };
+const OBCHOD_SLUG = { Kaufland: 'kaufland', Lidl: 'lidl', Albert: 'albert', Billa: 'billa', Penny: 'penny-market', COOP: 'coop' };
 
 function kontrolaLetaku() {
   const fp = path.join(ROOT, 'letaky.json');

@@ -305,8 +305,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.06';
+const VER='1.07';
 const CHANGELOG=[
+ ['1.07','prosinec 2026',['Přehled akcí ukazuje celé letáky (potraviny a drogerie) rozdělené podle kategorií, nahoře zboží, které kupujete','Celé letáky se stahují v noci před pondělím, středou a čtvrtkem','Opraveno: „levněji v…“ se ukáže jen při opravdu nižší ceně za kg/l/ks']],
  ['1.06','prosinec 2026',['Klepnutím na obchod (nebo na zelený pruh) se ukážou všechny akce v obchodech, jdou rovnou přidat do seznamu','U akce je vidět, když je jinde levněji']],
  ['1.05','prosinec 2026',['Tisk seznamu na tiskárnu Epson TM-P20II (jako v RZ Scanneru): tlačítko tiskárny nahoře, IP adresa v Nastavení']],
  ['1.04','prosinec 2026',['QR kód pro přidání člena rodiny','Aplikace se už nedá přibližovat prsty ani dvojitým klepnutím']],
@@ -373,7 +374,14 @@ try{CENY=JSON.parse(localStorage.getItem('nakup.ceny')||'null')}catch(e){}
 const myName=()=>(ROD&&ROD.jmena&&ROD.jmena[U.uid])||JM||U.displayName||(U.email||'').split('@')[0]||'Já';
 
 // ==== ceny z letáků ====
-const loadCeny=()=>fetch('ceny.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){CENY=j;try{localStorage.setItem('nakup.ceny',JSON.stringify(j))}catch(e){}render()}}).catch(()=>{});
+const loadCeny=()=>(loadLetaky(),fetch('ceny.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.p){CENY=j;try{localStorage.setItem('nakup.ceny',JSON.stringify(j))}catch(e){}render()}}).catch(()=>{}));
+let LETAKY=null,LETMAP={};
+try{LETAKY=JSON.parse(localStorage.getItem('nakup.letaky')||'null')}catch(e){}
+// přiřazení produktu z letáku k položce katalogu (nejdelší shoda celých slov): „Mléko trvanlivé Pragolaktos“ → Mléko trvanlivé
+let CATN=null;const matchCat=n=>{if(!CATN)CATN=CAT.map(c=>[' '+norm(c.n)+' ',c]).sort((a,b)=>b[0].length-a[0].length);const x=' '+norm(n)+' ';for(const[cn,c]of CATN)if(cn.length>4&&x.includes(cn))return c;return null};
+function buildLet(){LETMAP={};if(!LETAKY||!LETAKY.a)return;for(const[st,L]of Object.entries(LETAKY.a))(L||[]).forEach(o=>{const c=matchCat(o.n);if(c)(LETMAP[c.s]=LETMAP[c.s]||[]).push({...o,s:st,l:1})})}
+buildLet();
+const loadLetaky=()=>fetch('letaky.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.a){LETAKY=j;buildLet();try{localStorage.setItem('nakup.letaky',JSON.stringify(j))}catch(e){}render()}}).catch(()=>{});
 const loadHist=()=>HIST?Promise.resolve(HIST):fetch('historie.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{HIST=j&&j.h?j:{h:{}};return HIST}).catch(()=>({h:{}}));
 // den, pro který akce platí: zítřek z nočního přepočtu, ale nikdy ne minulost
 const cenyDen=()=>{const t=today();return CENY&&CENY.den&&CENY.den>t?CENY.den:t};
@@ -384,7 +392,8 @@ const pack=m=>{const x=String(m||'').match(/([\d.,]+)\s*(kg|g|ml|l|ks)\b/i);if(!
 const unitPrice=o=>{const P=num(o.c),p=pack(o.m);if(!(P>0))return null;if(!p)return{v:P,j:'bal'};const[v,u]=p;return u==='g'?{v:P/v*1000,j:'kg'}:u==='ml'?{v:P/v*1000,j:'l'}:{v:P/v,j:'ks'}};
 const offersRaw=n=>{if(!CENY||!CENY.p)return[];const s=slug(n);let L=CENY.p[s];
  if(!L){const w=s.split('-');for(let i=w.length-1;i>0&&!L;i--)L=CENY.p[w.slice(0,i).join('-')]}
- return Array.isArray(L)?L:L?[L]:[]};
+ L=Array.isArray(L)?L:L?[L]:[];const ls=LETMAP[s]||(CATS[s]?[]:LETMAP[(matchCat(n)||{}).s]||[]);
+ return[...L,...ls.filter(o=>!L.some(p=>p.s===o.s))]};
 const offers=n=>{const d=cenyDen(),on=(ROD&&ROD.obchody)||OBCHODY.map(o=>o[0]);
  return offersRaw(n).filter(o=>o&&o.s&&on.includes(o.s)&&(!o.do||o.do>=d)&&(!o.od||o.od<=d)).map(o=>({...o,up:unitPrice(o)})).sort((a,b)=>((a.up||{}).v??1e9)-((b.up||{}).v??1e9))};
 const best=n=>offers(n)[0]||null;
@@ -557,6 +566,10 @@ function akceVse(){const d=cenyDen(),on=(ROD&&ROD.obchody)||OBCHODY.map(o=>o[0])
  for(const[k,L]of Object.entries(CENY.p))(Array.isArray(L)?L:[L]).forEach(o=>{if(!o||!o.s||!on.includes(o.s)||(o.do&&o.do<d)||(o.od&&o.od>d))return;
   const c=CATS[k]||Object.values(casto()).find(c=>slug(c.n)===k);const n=c?c.n:k.replace(/-/g,' ').replace(/^./,x=>x.toUpperCase());
   (R[o.s]=R[o.s]||[]).push({...o,key:k,item:n,u0:c&&c.u||'ks',q0:c&&c.q||1,kat:c&&c.k||'',up:unitPrice(o)})});
+ if(LETAKY&&LETAKY.a)for(const[st,L2]of Object.entries(LETAKY.a)){if(!on.includes(st))continue;(L2||[]).forEach(o=>{if((o.do&&o.do<d)||(o.od&&o.od>d))return;
+  const c=matchCat(o.n),key=c?c.s:slug(o.n),R1=R[st]=R[st]||[];
+  if(R1.some(x=>x.key===key&&x.c===o.c)||R1.some(x=>norm(x.n||'')===norm(o.n)))return;
+  R1.push({...o,s:st,l:1,key,item:c?c.n:o.n.replace(/\s*\(s aplikací\)/i,''),u0:c&&c.u||'ks',q0:c&&c.q||1,kat:o.k||c&&c.k||'',up:unitPrice(o)})})}
  for(const s in R)R[s].sort((a,b)=>a.item.localeCompare(b.item,'cs'));return R}
 let AOB='';
 function openAkce(s){const R=akceVse(),st=Object.keys(R).sort((a,b)=>R[b].length-R[a].length);
@@ -564,13 +577,18 @@ function openAkce(s){const R=akceVse(),st=Object.keys(R).sort((a,b)=>R[b].length
  AOB=R[s]?s:st[0];$('aQ').value='';renderAkce();openSh('shAkce')}
 function renderAkce(){const R=akceVse(),st=Object.keys(R).sort((a,b)=>R[b].length-R[a].length||a.localeCompare(b,'cs'));if(!R[AOB])AOB=st[0]||'';
  const d=cenyDen();$('aT').textContent='Akce '+(AOB||'');
- $('aSub').textContent=(R[AOB]||[]).length+' nabídek pro tvůj seznam · '+(d===today()?'dnes':DNY[pd(d).getDay()])+' '+dm(d);
+ $('aSub').textContent=(R[AOB]||[]).length+' nabídek · '+(d===today()?'dnes':DNY[pd(d).getDay()])+' '+dm(d);
  $('aTabs').innerHTML=st.map(s=>{const o=OB[s]||{b:'#5B6660',f:'#fff'};return`<button class="atab ${s===AOB?'on':''}" data-t="${esc(s)}"><span class="st" style="background:${o.b};color:${o.f}">${esc(s)}</span><small>${R[s].length}</small></button>`}).join('');
- const x=norm($('aQ').value),L=(R[AOB]||[]).filter(o=>!x||norm(o.item+' '+(o.n||'')).includes(x));
- $('aList').innerHTML=L.length?`<div class="card">${L.map((o,i)=>{const ex=POL.find(p=>!p.ok&&slug(p.n)===o.key),bst=best(o.item),cheaper=bst&&bst.s!==AOB?bst:null;
+ const x=norm($('aQ').value),cs=casto(),mine=o=>!!(cs[o.key]||POL.some(p=>slug(p.n)===o.key));
+ let L=(R[AOB]||[]).filter(o=>!x||norm(o.item+' '+(o.n||'')).includes(x)).map(o=>({...o,g:x?'':mine(o)?'0Co kupujete':'1'+(o.kat||o.k||'Ostatní')}));
+ L.sort((a,b)=>a.g.localeCompare(b.g,'cs')||a.item.localeCompare(b.item,'cs'));
+ const row=(o,i)=>{const ex=POL.find(p=>!p.ok&&slug(p.n)===o.key),bst=best(o.item);
+  const cheaper=bst&&bst.s!==AOB&&bst.up&&o.up&&bst.up.j===o.up.j&&bst.up.v<o.up.v-0.01?bst:null;
   const up=o.up&&o.up.j!=='bal'?o.up.v.toFixed(2).replace('.',',')+' Kč/'+o.up.j:'';
-  return`<div class="ao"><div class="f"><div>${esc(o.item)}</div><small>${[o.n&&norm(o.n)!==norm(o.item)?esc(o.n):'',o.m?esc(o.m):'',up,o.do?'do '+dm(o.do):''].filter(Boolean).join(' · ')}</small>${cheaper?`<small style="color:var(--r)">levněji ${esc(vLokale[cheaper.s]||'v '+cheaper.s)} (${esc(cheaper.c)})</small>`:''}</div><b>${esc(o.c)}</b><button class="aadd ${ex?'in':''}" data-i="${i}" aria-label="${ex?'Už v seznamu':'Přidat'}: ${esc(o.item)}">${ex?CHK.replace('<svg','<svg style="stroke:#fff;opacity:1"'):'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div>`}).join('')}</div>`
-  :`<div class="empty">${x?'Nic nenalezeno.':'V tomhle obchodě teď nic z tvého seznamu není v akci.'}</div>`;
+  return`<div class="ao"><div class="f"><div>${esc(o.item)}</div><small>${[o.n&&norm(o.n)!==norm(o.item)?esc(o.n):'',o.m?esc(o.m):'',up,o.do?'do '+dm(o.do):''].filter(Boolean).join(' · ')}</small>${cheaper?`<small style="color:var(--r)">levněji ${esc(vLokale[cheaper.s]||'v '+cheaper.s)}: ${cheaper.up.v.toFixed(2).replace('.',',')} Kč/${cheaper.up.j}</small>`:''}</div><b>${esc(o.c)}</b><button class="aadd ${ex?'in':''}" data-i="${i}" aria-label="${ex?'Už v seznamu':'Přidat'}: ${esc(o.item)}">${ex?CHK.replace('<svg','<svg style="stroke:#fff;opacity:1"'):'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div>`};
+ let html='',g0=null,buf=[];const flush=()=>{if(buf.length)html+=(g0?`<div class="lbl">${esc(g0.slice(1))}</div>`:'')+`<div class="card">${buf.join('')}</div>`;buf=[]};
+ L.forEach((o,i)=>{if(o.g!==g0){flush();g0=o.g}buf.push(row(o,i))});flush();
+ $('aList').innerHTML=L.length?html:`<div class="empty">${x?'Nic nenalezeno.':'V tomhle obchodě teď nejsou žádné akce.'}</div>`;
  $('aList').dataset.n=JSON.stringify(L.map(o=>[o.item,o.q0,o.u0,o.kat,o.key]))}
 $('aTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;AOB=b.dataset.t;renderAkce()};
 $('aQ').oninput=renderAkce;

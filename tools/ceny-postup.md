@@ -1,5 +1,11 @@
 # Noční přepočet cen z letáků (každý den ve 22:00)
 
+**Nejdřív spusť `node tools/ceny.js den`.** Vypíše zítřejší datum a typ běhu:
+- **malý běh** (většina nocí): jen část A (ceny pro zboží ze seznamů) + `node tools/ceny.js procistit` (odstraní prošlé akce z celých letáků).
+- **VELKÝ běh** (noc před pondělím, středou a čtvrtkem, kdy začínají nové letáky): část A **i** část B (celé letáky).
+
+# Část A: ceny pro zboží ze seznamů (každou noc)
+
 Cíl: do `ceny.json` zapsat **akční** nabídky platné **zítra** pro zboží, které rodiny mají v seznamech, z obchodů **Kaufland, Lidl, Albert, Billa, Globus, Penny, COOP**. Aplikace z nich ukáže nejlevnější obchod, odhad ceny nákupu a v detailu položky všechny akce a historii cen.
 
 ## Postup
@@ -43,10 +49,41 @@ Cíl: do `ceny.json` zapsat **akční** nabídky platné **zítra** pro zboží,
 - `s` obchod, `c` akční cena balení („24,90 Kč“), `m` velikost balení (`140 g`, `1 kg`, `1,5 l`, `10 ks`; u volného zboží `1 kg`), `n` název z letáku, `od`/`do` platnost.
 - Soubor celý přepiš (staré ceny se nepřenášejí).
 
+# Část B: celé letáky (jen při VELKÉM běhu)
+
+Cíl: do `letaky.json` zapsat **všechny** akce v potravinách a drogerii z obchodů, které platí zítra. Aplikace je ukáže v přehledu „Akce <obchod>“, kde je jde přidat do seznamu.
+
+1. Pro každý obchod a každou kategorii z výpisu `node tools/ceny.js den` načti přes WebFetch
+   `https://www.kupi.cz/slevy/<kategorie>/<obchod>` (např. `https://www.kupi.cz/slevy/mlecne-vyrobky-a-vejce/kaufland`, Penny je `penny-market`).
+   Stránka ukazuje asi 18 produktů; když je tam „Načíst další zboží“, přidej `?page=2` (nejvýš 2 stránky na kategorii).
+   V promptu pro WebFetch žádej u každého produktu: název, cenu, balení/gramáž, platnost (do kdy, případně od kdy), podmínky (množství, aplikace).
+2. Ber jen nabídky daného obchodu, platné zítra. **Vynech** nabídky s podmínkou množství („při koupi 2 ks“, „od 12 ks“). Cenu jen s aplikací ber, ale do `n` připiš „(s aplikací)“.
+3. Když má produkt víc variant (0,5 l / 1,5 l), ulož nejvýš 2 nejběžnější.
+4. Nejvýš **150 nabídek na obchod** (při přebytku vynech nejméně běžné zboží). Šetři volání: když obchod v kategorii nic nemá, nepokoušej se o další stránku.
+5. Zapiš `letaky.json` (celý soubor přepiš):
+
+```json
+{
+  "u": "2026-12-09T22:40:00+01:00",
+  "den": "2026-12-10",
+  "zdroj": "kupi.cz",
+  "a": {
+    "Kaufland": [
+      { "n": "Banány", "c": "24,90 Kč", "m": "1 kg", "k": "Ovoce a zelenina", "do": "2026-12-13" },
+      { "n": "Pivo Pilsner Urquell", "c": "25,90 Kč", "m": "0,5 l", "k": "Pivo a alkohol", "od": "2026-12-10", "do": "2026-12-15" }
+    ]
+  }
+}
+```
+   `k` = český název kategorie přesně podle výpisu `den` (např. „Mléčné a vejce“). `m` ve tvaru `1 kg`, `500 g`, `0,5 l`, `10 ks`; když gramáž chybí, `m` vynech.
+6. `node tools/ceny.js letaky` musí vypsat OK.
+
+Při **malém** běhu letáky nestahuj, jen spusť `node tools/ceny.js procistit`.
+
 ## Kontrola a nasazení
 
 1. `node tools/ceny.js kontrola` musí vypsat OK.
 2. `node tools/ceny.js historie` doplní nejnižší ceny do `historie.json` (graf v detailu položky).
-3. Commit **jen** `ceny.json` a `historie.json` se zprávou `Ceny z letáků <den>`, push na `main`. GitHub Action nasadí na Firebase sama. Jiné soubory neměň.
+3. Commit **jen** `ceny.json`, `historie.json` a `letaky.json` se zprávou `Ceny z letáků <den>` (při velkém běhu `Ceny a celé letáky <den>`), push na `main`. GitHub Action nasadí na Firebase sama. Jiné soubory neměň.
 4. Ověř, že běh akce „Nasazení na Firebase“ doběhl úspěšně.
-5. Shrnutí: kolik položek je v akci a kolik nabídek je v jednotlivých obchodech.
+5. Shrnutí: typ běhu, kolik položek ze seznamů je v akci a kolik nabídek z celých letáků je v jednotlivých obchodech.

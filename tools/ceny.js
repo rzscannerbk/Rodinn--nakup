@@ -4,6 +4,9 @@
 //   node tools/ceny.js katalog    → zboží z katalogu našeptávače
 //   node tools/ceny.js kontrola   → kontrola ceny.json
 //   node tools/ceny.js historie   → doplní nejnižší ceny z ceny.json do historie.json
+//   node tools/ceny.js den        → zítřejší datum a jestli je dnes VELKÝ běh (celé letáky)
+//   node tools/ceny.js procistit  → z letaky.json odstraní akce, které zítra už neplatí
+//   node tools/ceny.js letaky     → kontrola letaky.json
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OBCHODY = ['Kaufland', 'Lidl', 'Albert', 'Billa', 'Globus', 'Penny', 'COOP'];
@@ -43,6 +46,58 @@ async function hledane() {
   return out;
 }
 
+const zitra = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Prague' })); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// velký běh: zítra začínají nové letáky (pondělí Lidl, středa Albert/Billa/Penny/COOP, čtvrtek Kaufland/Globus/Lidl)
+const velky = d => [1, 3, 4].includes(new Date(d + 'T12:00:00').getDay());
+const KATEGORIE = {
+  'ovoce-a-zelenina': 'Ovoce a zelenina', 'pecivo': 'Pečivo', 'mlecne-vyrobky-a-vejce': 'Mléčné a vejce',
+  'maso-drubez-a-ryby': 'Maso a ryby', 'lahudky': 'Lahůdky', 'konzervy': 'Konzervy',
+  'vareni-a-peceni': 'Vaření a pečení', 'mrazene-a-instantni-potraviny': 'Mražené a instantní',
+  'sladkosti-a-slane-snacky': 'Sladkosti a snacky', 'nealko-napoje': 'Nápoje', 'alkohol': 'Pivo a alkohol',
+  'drogerie': 'Drogerie a domácnost'
+};
+const OBCHOD_SLUG = { Kaufland: 'kaufland', Lidl: 'lidl', Albert: 'albert', Billa: 'billa', Globus: 'globus', Penny: 'penny-market', COOP: 'coop' };
+
+function kontrolaLetaku() {
+  const fp = path.join(ROOT, 'letaky.json');
+  if (!fs.existsSync(fp)) { console.log('letaky.json zatím neexistuje'); return 0; }
+  const c = JSON.parse(fs.readFileSync(fp, 'utf8')), err = [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(c.den || '')) err.push('den: chybí');
+  let n = 0;
+  for (const [s, L] of Object.entries(c.a || {})) {
+    if (!OBCHODY.includes(s)) err.push(`neznámý obchod ${s}`);
+    if (!Array.isArray(L)) { err.push(`${s}: musí být pole`); continue; }
+    if (L.length > 200) err.push(`${s}: ${L.length} nabídek, nejvýš 200`);
+    L.forEach((o, i) => {
+      n++; const at = `${s}[${i}]`;
+      if (!o.n) err.push(`${at}: chybí název n`);
+      if (!/^\d+(,\d{1,2})? Kč$/.test(o.c || '')) err.push(`${at}: cena „${o.c}“ musí vypadat jako „24,90 Kč“`);
+      if (o.m && !/^[\d,.]+\s*(kg|g|ml|l|ks)$/.test(o.m)) err.push(`${at}: balení „${o.m}“`);
+      if (!Object.values(KATEGORIE).includes(o.k)) err.push(`${at}: kategorie „${o.k}“ (povolené: ${Object.values(KATEGORIE).join(', ')})`);
+      for (const d of ['od', 'do']) if (o[d] && !/^\d{4}-\d{2}-\d{2}$/.test(o[d])) err.push(`${at}: ${d} není RRRR-MM-DD`);
+      if (o.do && c.den && o.do < c.den) err.push(`${at}: akce končí před dnem ${c.den}`);
+    });
+  }
+  if (err.length) { console.log('CHYBY letaky.json:\n' + err.slice(0, 60).join('\n')); return 1; }
+  console.log(`OK letaky.json: ${n} nabídek, den ${c.den} (` + Object.entries(c.a).map(([s, L]) => s + ' ' + L.length).join(', ') + ')');
+  return 0;
+}
+
+function procistit() {
+  const fp = path.join(ROOT, 'letaky.json'), d = zitra();
+  if (!fs.existsSync(fp)) { console.log('letaky.json neexistuje, není co čistit'); return; }
+  const c = JSON.parse(fs.readFileSync(fp, 'utf8'));
+  let pred = 0, po = 0;
+  for (const s of Object.keys(c.a || {})) {
+    pred += c.a[s].length;
+    c.a[s] = c.a[s].filter(o => (!o.do || o.do >= d) && (!o.od || o.od <= d));
+    po += c.a[s].length;
+  }
+  c.den = d;
+  fs.writeFileSync(fp, JSON.stringify(c));
+  console.log(`OK: z letaky.json odstraněno ${pred - po} prošlých akcí, zbývá ${po}, den ${d}`);
+}
+
 function kontrola() {
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'ceny.json'), 'utf8'));
   const err = [];
@@ -66,6 +121,7 @@ function kontrola() {
   }
   if (err.length) { console.log('CHYBY:\n' + err.join('\n')); process.exit(1); }
   console.log(`OK: ${Object.keys(c.p).length} položek, ${n} nabídek, den ${c.den}`);
+  if (kontrolaLetaku()) process.exit(1);
 }
 
 // nejnižší cena za jednotku pro každou položku; jeden záznam na týden, nejvýš 12 týdnů
@@ -106,5 +162,8 @@ function historie() {
   }
   else if (cmd === 'kontrola') kontrola();
   else if (cmd === 'historie') historie();
-  else console.log('Použití: node tools/ceny.js hledane|katalog|kontrola|historie');
+  else if (cmd === 'den') { const d = zitra(); console.log(`zítra ${d} → ${velky(d) ? 'VELKÝ běh (celé letáky)' : 'malý běh (jen seznam)'}`); console.log('kategorie: ' + Object.entries(KATEGORIE).map(([a, b]) => a + '=' + b).join(', ')); console.log('obchody: ' + Object.entries(OBCHOD_SLUG).map(([a, b]) => a + '=' + b).join(', ')); }
+  else if (cmd === 'procistit') procistit();
+  else if (cmd === 'letaky') process.exit(kontrolaLetaku());
+  else console.log('Použití: node tools/ceny.js hledane|katalog|kontrola|historie|den|procistit|letaky');
 })();

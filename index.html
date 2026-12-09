@@ -127,6 +127,19 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 .chart{display:flex;align-items:flex-end;gap:6px;height:64px}
 .chart i{flex:1;background:#D8E6DD;border-radius:4px;min-height:4px}
 .chart i.now{background:var(--g)}
+.atab{flex:none;height:40px;border-radius:20px;border:1px solid var(--b);background:#fff;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.atab.on{border:2px solid var(--t)}
+.atab small{color:var(--m);font-weight:500}
+.ao{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 14px;border-top:1px solid var(--l);min-height:60px}
+.ao:first-child{border-top:0}
+.ao .f{flex:1;min-width:0}
+.ao .f div{font-size:15px;font-weight:600}
+.ao .f small{display:block;font-size:12px;color:var(--m);margin-top:2px}
+.ao b{font-size:15px;white-space:nowrap}
+.aadd{width:44px;height:44px;border-radius:14px;border:0;background:#E3EFE7;color:var(--g);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.aadd svg{width:18px;height:18px;stroke-width:2.6}
+.aadd.in{background:var(--g);color:#fff}
+#strip,.gh .st{cursor:pointer}
 .kod{font-size:32px;font-weight:700;letter-spacing:4px;text-align:center}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-150%);background:var(--t);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:50;transition:transform .25s;max-width:90%;text-align:center}
 #toast.on{transform:translate(-50%,0)}
@@ -224,6 +237,17 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
   </div>
 </section>
 
+<!-- akce v obchodech -->
+<section id="shAkce" class="sh" aria-label="Akce v obchodech">
+  <div class="shh">
+    <button class="ico" data-close aria-label="Zpět na seznam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0"><h2 id="aT">Akce</h2><div class="sub" id="aSub"></div></div>
+  </div>
+  <div id="aTabs" style="display:flex;gap:8px;overflow-x:auto;padding:6px 20px 4px;flex:none;-webkit-overflow-scrolling:touch"></div>
+  <div style="padding:8px 20px 0;flex:none"><input class="inp" id="aQ" type="search" placeholder="Hledat v akcích…" aria-label="Hledat v akcích" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+  <div class="shb" id="aList"></div>
+</section>
+
 <!-- pozvánka a členové -->
 <section id="shPozvat" class="sh" aria-label="Pozvat do rodiny">
   <div class="shh">
@@ -281,8 +305,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.05';
+const VER='1.06';
 const CHANGELOG=[
+ ['1.06','prosinec 2026',['Klepnutím na obchod (nebo na zelený pruh) se ukážou všechny akce v obchodech, jdou rovnou přidat do seznamu','U akce je vidět, když je jinde levněji']],
  ['1.05','prosinec 2026',['Tisk seznamu na tiskárnu Epson TM-P20II (jako v RZ Scanneru): tlačítko tiskárny nahoře, IP adresa v Nastavení']],
  ['1.04','prosinec 2026',['QR kód pro přidání člena rodiny','Aplikace se už nedá přibližovat prsty ani dvojitým klepnutím']],
  ['1.03','prosinec 2026',['Piva i po stupních (Krušovice 10, Gambrinus 12…), číslo za názvem piva se bere jako stupeň','Opraveno: po zavření klávesnice zůstával dole kus lišty a nešlo psát']],
@@ -436,7 +461,7 @@ function render(){
  const keys=Object.keys(G).filter(k=>k).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b,'cs'));if(G[''])keys.push('');
  let SUM=0,html='';
  for(const k of keys){const g=G[k];
-  if(k){const tot=g.reduce((a,it)=>{const z=odhad(it,best(it.n));return a+(z?z.c:0)},0);SUM+=tot;html+=`<div class="gh">${stTag(k)}<small>nákup ${vLokale[k]||k} ≈ ${kc(Math.round(tot))}</small></div>`}
+  if(k){const tot=g.reduce((a,it)=>{const z=odhad(it,best(it.n));return a+(z?z.c:0)},0);SUM+=tot;html+=`<div class="gh"><button class="st" data-obch="${esc(k)}" style="border:0;background:${(OB[k]||{}).b};color:${(OB[k]||{}).f}" aria-label="Akce ${esc(k)}">${esc(k)} ›</button><small>nákup ${vLokale[k]||k} ≈ ${kc(Math.round(tot))}</small></div>`}
   else html+=`<div class="gh"><b class="kd">${keys.length>1?'Kdekoli':'Seznam'}</b></div>`;
   html+=`<div class="card">${g.map(itemHtml).join('')}</div>`}
  if(done.length)html+=`<div class="gh"><b class="kd">V košíku (${done.length})</b><button class="lnk" id="bClear">Smazat koupené</button></div><div class="card">${done.map(itemHtml).join('')}</div>`;
@@ -447,8 +472,9 @@ function render(){
  const bc=$('bClear');if(bc)bc.onclick=clearDone;
  if(JUST&&Date.now()<JUST.t){const r=$('list').querySelector(`.it:not(.ok)[data-s="${JUST.s}"]`);if(r){r.classList.add('new');const L=$('list'),a=r.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.bottom>b.bottom-10)L.scrollTop+=a.bottom-b.bottom+14;else if(a.top<b.top+10)L.scrollTop-=b.top-a.top+14}}
  if($('shPozvat').classList.contains('on'))renderPozvat();
+ if($('shAkce').classList.contains('on'))renderAkce();
 }
-$('list').onclick=e=>{const row=e.target.closest('.it');if(!row)return;const it=POL.find(p=>p.id===row.dataset.id);if(!it)return;
+$('list').onclick=e=>{const ob=e.target.closest('[data-obch]');if(ob){openAkce(ob.dataset.obch);return}const row=e.target.closest('.it');if(!row)return;const it=POL.find(p=>p.id===row.dataset.id);if(!it)return;
  if(e.target.closest('[data-ck]'))toggle(it);else if(e.target.closest('[data-det]'))openDetail(it)};
 function toggle(it){const ok=!it.ok;it.ok=ok;render();
  F.updateDoc(F.doc(db,'rodiny',RID,'polozky',it.id),ok?{ok:true,okKdo:myName(),okKdy:Date.now()}:{ok:false,okKdo:'',okKdy:0}).catch(()=>toast('Nepovedlo se uložit'))}
@@ -507,7 +533,7 @@ function renderDetOffers(){const n=$('dN').value||DET.n,L=offers(n),d=cenyDen(),
  $('dAkL').textContent=`Akce na ${d===today()?'dnešek':DNY[pd(d).getDay()]} ${dm(d)}`;
  const it={q:num($('dQ').value)||1,u:$('dU').value};
  const bez=on.filter(s=>!L.some(o=>o.s===s));
- $('dAk').innerHTML=L.map((o,i)=>{const z=odhad(it,o);const up=o.up&&o.up.j!=='bal'?fmt(o.up.v,2)+' Kč/'+o.up.j:'';
+ $('dAk').innerHTML=L.map((o,i)=>{const z=odhad(it,o);const up=o.up&&o.up.j!=='bal'?o.up.v.toFixed(2).replace('.',',')+' Kč/'+o.up.j:'';
   return`<div class="of ${i?'':'best'}">${stTag(o.s)}<div class="f"><div>${esc(o.n||n)}${o.m?' '+esc(o.m):''}</div><small>${[i?'':'nejlevněji',up,o.do?'do '+dm(o.do):'',z&&z.k>1?z.k+' bal. ≈ '+kc(Math.round(z.c*10)/10):''].filter(Boolean).join(' · ')}</small></div><b>${esc(o.c)}</b></div>`}).join('')
   +(bez.length?`<div class="of" style="font-size:12px;color:var(--m)">${L.length?esc(bez.join(', '))+': bez akce':'V žádném z obchodů teď není v akci.'}</div>`:'')}
 function renderHist(h){const r=(h.h||{})[slug(DET.n)];const el=$('dHi');if(!r||!r.d||r.d.length<2){el.classList.add('hid');return}
@@ -523,6 +549,35 @@ $('dSave').onclick=async()=>{const n=$('dN').value.trim();if(!n){toast('Položka
  const data={n,q:num($('dQ').value)||1,u:$('dU').value,pozn:$('dPoz').value.trim()};closeSh();
  try{await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',DET.id),data);if(slug(n)!==slug(DET.n))F.setDoc(F.doc(db,'hledane',slug(n)),{n,t:Date.now()}).catch(()=>{})}catch(e){toast('Nepovedlo se uložit')}};
 $('dDel').onclick=async()=>{closeSh();try{await F.deleteDoc(F.doc(db,'rodiny',RID,'polozky',DET.id))}catch(e){toast('Nepovedlo se smazat')}};
+
+// ==== akce v obchodech ====
+// všechny nabídky z ceny.json platné v den nákupu, rozdělené podle obchodů
+function akceVse(){const d=cenyDen(),on=(ROD&&ROD.obchody)||OBCHODY.map(o=>o[0]),R={};
+ if(!CENY||!CENY.p)return R;
+ for(const[k,L]of Object.entries(CENY.p))(Array.isArray(L)?L:[L]).forEach(o=>{if(!o||!o.s||!on.includes(o.s)||(o.do&&o.do<d)||(o.od&&o.od>d))return;
+  const c=CATS[k]||Object.values(casto()).find(c=>slug(c.n)===k);const n=c?c.n:k.replace(/-/g,' ').replace(/^./,x=>x.toUpperCase());
+  (R[o.s]=R[o.s]||[]).push({...o,key:k,item:n,u0:c&&c.u||'ks',q0:c&&c.q||1,kat:c&&c.k||'',up:unitPrice(o)})});
+ for(const s in R)R[s].sort((a,b)=>a.item.localeCompare(b.item,'cs'));return R}
+let AOB='';
+function openAkce(s){const R=akceVse(),st=Object.keys(R).sort((a,b)=>R[b].length-R[a].length);
+ if(!st.length){toast(CENY&&CENY.u?'Na zítřek teď nejsou žádné akce':'Ceny se přepočítají dnes ve 22:00');return}
+ AOB=R[s]?s:st[0];$('aQ').value='';renderAkce();openSh('shAkce')}
+function renderAkce(){const R=akceVse(),st=Object.keys(R).sort((a,b)=>R[b].length-R[a].length||a.localeCompare(b,'cs'));if(!R[AOB])AOB=st[0]||'';
+ const d=cenyDen();$('aT').textContent='Akce '+(AOB||'');
+ $('aSub').textContent=(R[AOB]||[]).length+' nabídek pro tvůj seznam · '+(d===today()?'dnes':DNY[pd(d).getDay()])+' '+dm(d);
+ $('aTabs').innerHTML=st.map(s=>{const o=OB[s]||{b:'#5B6660',f:'#fff'};return`<button class="atab ${s===AOB?'on':''}" data-t="${esc(s)}"><span class="st" style="background:${o.b};color:${o.f}">${esc(s)}</span><small>${R[s].length}</small></button>`}).join('');
+ const x=norm($('aQ').value),L=(R[AOB]||[]).filter(o=>!x||norm(o.item+' '+(o.n||'')).includes(x));
+ $('aList').innerHTML=L.length?`<div class="card">${L.map((o,i)=>{const ex=POL.find(p=>!p.ok&&slug(p.n)===o.key),bst=best(o.item),cheaper=bst&&bst.s!==AOB?bst:null;
+  const up=o.up&&o.up.j!=='bal'?o.up.v.toFixed(2).replace('.',',')+' Kč/'+o.up.j:'';
+  return`<div class="ao"><div class="f"><div>${esc(o.item)}</div><small>${[o.n&&norm(o.n)!==norm(o.item)?esc(o.n):'',o.m?esc(o.m):'',up,o.do?'do '+dm(o.do):''].filter(Boolean).join(' · ')}</small>${cheaper?`<small style="color:var(--r)">levněji ${esc(vLokale[cheaper.s]||'v '+cheaper.s)} (${esc(cheaper.c)})</small>`:''}</div><b>${esc(o.c)}</b><button class="aadd ${ex?'in':''}" data-i="${i}" aria-label="${ex?'Už v seznamu':'Přidat'}: ${esc(o.item)}">${ex?CHK.replace('<svg','<svg style="stroke:#fff;opacity:1"'):'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div>`}).join('')}</div>`
+  :`<div class="empty">${x?'Nic nenalezeno.':'V tomhle obchodě teď nic z tvého seznamu není v akci.'}</div>`;
+ $('aList').dataset.n=JSON.stringify(L.map(o=>[o.item,o.q0,o.u0,o.kat,o.key]))}
+$('aTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;AOB=b.dataset.t;renderAkce()};
+$('aQ').oninput=renderAkce;
+$('aList').onclick=async e=>{const b=e.target.closest('.aadd');if(!b)return;const[n,q,u,k,key]=JSON.parse($('aList').dataset.n)[+b.dataset.i];
+ if(POL.find(p=>!p.ok&&slug(p.n)===key)){toast(n+' už v seznamu je');return}
+ await add({n,q,u,k});toast(n+' přidáno do seznamu');renderAkce()};
+$('strip').onclick=()=>openAkce('');
 
 // ==== pozvánka ====
 // QR kód (bajtový režim, oprava chyb M, verze 1–10) → matice 0/1

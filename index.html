@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F5F6F4">
+<meta name="theme-color" content="#1F7A4D" id="themeC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -180,7 +180,7 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
   <div class="sp-t"><b>Rodinný nákup</b><span>Jeden seznam pro celou rodinu</span></div>
   <div class="sp-v" id="spV"></div>
 </div>
-<script>setTimeout(function(){var e=document.getElementById('splash');if(e)e.remove()},9000)</script>
+<script>setTimeout(function(){var e=document.getElementById('splash');if(e)e.remove();document.getElementById('themeC').setAttribute('content','#F5F6F4')},9000)</script>
 
 <!-- načítání -->
 <section id="vLoad" class="v" style="align-items:center;justify-content:center;color:var(--m)">Načítám…</section>
@@ -235,7 +235,7 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
     <div id="sum"><span id="sumL"></span><b id="sumP"></b></div>
     <div id="sug"></div>
     <form id="addRow" autocomplete="off">
-      <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Přidat položku…" aria-label="Přidat položku" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+      <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Přidat položku…" aria-label="Přidat položku" enterkeyhint="enter" autocomplete="off" autocorrect="off" spellcheck="false"></label>
       <button id="addB" type="submit" aria-label="Přidat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </form>
   </div>
@@ -351,8 +351,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.10';
+const VER='1.11';
 const CHANGELOG=[
+ ['1.11','prosinec 2026',['Po přidání položky zůstane klávesnice otevřená, nová položka se ukáže v seznamu a hned jde psát další','Horní lišta se po startovací animaci vrátí do světlé barvy']],
  ['1.10','prosinec 2026',['Startovací animace: košík přijede, spadne do něj nákup a objeví se název']],
  ['1.09','prosinec 2026',['Před tiskem se ukáže náhled účtenky s tlačítkem Vytisknout']],
  ['1.08','prosinec 2026',['Globus odstraněn z nabídky, akcí i nočního hledání']],
@@ -391,7 +392,7 @@ const DNY=['neděli','pondělí','úterý','středu','čtvrtek','pátek','sobotu
 const dm=s=>{const d=pd(s);return d.getDate()+'. '+(d.getMonth()+1)+'.'};
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
 const SPL0=Date.now();let splashGone=false;
-const hideSplash=()=>{if(splashGone)return;splashGone=true;const e=$('splash');if(!e)return;setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),400)},Math.max(0,2300-(Date.now()-SPL0)))};
+const hideSplash=()=>{if(splashGone)return;splashGone=true;const e=$('splash');if(!e)return;setTimeout(()=>{e.classList.add('out');document.getElementById('themeC').setAttribute('content','#F5F6F4');setTimeout(()=>e.remove(),400)},Math.max(0,2300-(Date.now()-SPL0)))};
 setTimeout(hideSplash,7000);
 const show=id=>{if(id!=='vLoad')hideSplash();['vLoad','vLogin','vRodina','vSeznam'].forEach(v=>$(v).classList.toggle('hid',v!==id))};
 const openSh=id=>{$(id).classList.add('on')};
@@ -565,8 +566,10 @@ function renderSug(){const t=$('q').value;SUG=t.trim()?suggest(t):[];const x=nor
   return`<button type="button" class="sg" data-i="${i}"><span>${hl(c.n,c.x)}</span>${ex?`<small>už v seznamu · ${esc(qTxt(ex))}</small>`:o?stTag(o.s).replace('</span>',' '+esc(o.c)+'</span>'):c.c?'<small>často</small>':''}</button>`}).join('')}
 $('q').oninput=renderSug;
 $('sug').onpointerdown=e=>e.preventDefault(); // klávesnice zůstane otevřená
-$('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;const c=SUG[+b.dataset.i];const p=parse($('q').value);add(c.full?{n:c.n,q:c.q??1,u:c.u||'ks',k:c.k}:{n:c.n,q:p.q??c.q??1,u:p.u||c.u||'ks',k:c.k})};
-$('addRow').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t)return;const cf=CATS[slug(t)]||Object.values(casto()).find(c=>slug(c.n)===slug(t));if(cf){add({n:cf.n,q:cf.q??1,u:cf.u||'ks',k:cf.k||''});return}const p=parse(t);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));if(c)p.n=c.n;add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
+['pointerdown','mousedown','touchstart'].forEach(t=>$('addB').addEventListener(t,e=>{if(document.activeElement===$('q'))e.preventDefault()},{passive:false}));
+$('addB').addEventListener('touchend',e=>{if(document.activeElement===$('q')){e.preventDefault();$('addRow').requestSubmit()}},{passive:false});
+$('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;$('q').focus();const c=SUG[+b.dataset.i];const p=parse($('q').value);add(c.full?{n:c.n,q:c.q??1,u:c.u||'ks',k:c.k}:{n:c.n,q:p.q??c.q??1,u:p.u||c.u||'ks',k:c.k})};
+$('addRow').onsubmit=e=>{e.preventDefault();$('q').focus();const t=$('q').value.trim();if(!t)return;const cf=CATS[slug(t)]||Object.values(casto()).find(c=>slug(c.n)===slug(t));if(cf){add({n:cf.n,q:cf.q??1,u:cf.u||'ks',k:cf.k||''});return}const p=parse(t);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));if(c)p.n=c.n;add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
 async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCase()+n.slice(1);JUST={s:slug(n),t:Date.now()+1500};$('q').value='';renderSug();
  const s=slug(n),ex=POL.find(p=>!p.ok&&slug(p.n)===s);
  try{if(ex){const nq=(ex.u===u?(+ex.q||0)+q:q);await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',ex.id),{q:nq,u});toast(n+': teď '+qTxt({q:nq,u}))}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1F7A4D" id="themeC">
+<meta name="theme-color" content="#F5F6F4" id="themeC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -149,7 +149,7 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 .cl b{display:block;font-size:14px;margin-top:8px}
 .cl li{font-size:13px;color:var(--m);margin:4px 0}
 /* startovací animace: košík přijede, spadne do něj nákup, objeví se název */
-#splash{position:fixed;inset:0;z-index:100;background:#1F7A4D;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .35s ease}
+#splash{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);z-index:100;background:#1F7A4D;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity .35s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sp-box{position:relative;width:200px;height:150px}
 #splash .sp-road{position:absolute;left:0;right:0;bottom:4px;height:3px;border-radius:2px;background:rgba(255,255,255,.35);transform-origin:left;animation:sp-road .9s ease-out both}
@@ -351,8 +351,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.11';
+const VER='1.12';
 const CHANGELOG=[
+ ['1.12','prosinec 2026',['Na výtisku i v náhledu jsou množství zarovnaná pod sebou (čísla doprava, jednotky doleva)','Startovací animace už nebarví lištu u hodin na zeleno']],
  ['1.11','prosinec 2026',['Po přidání položky zůstane klávesnice otevřená, nová položka se ukáže v seznamu a hned jde psát další','Horní lišta se po startovací animaci vrátí do světlé barvy']],
  ['1.10','prosinec 2026',['Startovací animace: košík přijede, spadne do něj nákup a objeví se název']],
  ['1.09','prosinec 2026',['Před tiskem se ukáže náhled účtenky s tlačítkem Vytisknout']],
@@ -719,9 +720,12 @@ const xe=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/
 const tx=(t,o={})=>`<text align="${o.align||'left'}" em="${o.em?'true':'false'}" width="${o.w||1}" height="${o.h||1}">${xe(t)}</text>`;
 const COLS=32;
 // řádek „[ ] název ........ množství“, dlouhý název se zalomí
-const prnRow=(n,q)=>{const pre='[ ] ',room=COLS-pre.length-q.length-1,w=n.split(' '),L=[];let c='';
- w.forEach(x=>{if(!c)c=x;else if((c+' '+x).length<=room)c+=' '+x;else{L.push(c);c=x}});if(c)L.push(c);
- return L.map((l,i)=>i?'    '+l:pre+l+' '.repeat(Math.max(1,COLS-pre.length-l.length-q.length))+q).join('\n')+'\n'};
+// řádek „[ ] název ....  číslo jednotka“: čísla zarovnaná doprava pod sebou (4 znaky), jednotka doleva (3 znaky)
+const QW=4,UW=3,NW=COLS-4-1-QW-1-UW;
+const qCol=it=>{const t=qTxt(it),i=t.lastIndexOf(' ');const n=i<0?t:t.slice(0,i),u=i<0?'':t.slice(i+1);return n.padStart(QW)+' '+u.padEnd(UW)};
+const prnRow=(n,q)=>{const pre='[ ] ',L=[];let c='';
+ n.split(' ').flatMap(x=>x.length>NW?x.match(new RegExp('.{1,'+NW+'}','g')):[x]).forEach(x=>{if(!c)c=x;else if((c+' '+x).length<=NW)c+=' '+x;else{L.push(c);c=x}});if(c)L.push(c);
+ return L.map((l,i)=>i?'    '+l:pre+l.padEnd(NW)+' '+q).join('\n').replace(/ +$/gm,'')+'\n'};
 function buildPrint(){const open=POL.filter(p=>!p.ok).sort((a,b)=>(a.kdy||0)-(b.kdy||0));
  const G={};open.forEach(it=>{const o=best(it.n);(G[o?o.s:'']=G[o?o.s:'']||[]).push(it)});
  const keys=Object.keys(G).filter(k=>k).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b,'cs'));if(G[''])keys.push('');
@@ -732,7 +736,7 @@ function buildPrint(){const open=POL.filter(p=>!p.ok).sort((a,b)=>(a.kdy||0)-(b.
  for(const k of keys){const g=G[k];x+=tx('-'.repeat(COLS)+'\n');
   if(k){const tot=g.reduce((a,it)=>{const z=odhad(it,best(it.n));return a+(z?z.c:0)},0);SUM+=tot;x+=tx(k.toUpperCase()+'\n',{em:true,w:2})+tx('nákup ≈ '+kc(Math.round(tot))+'\n')}
   else x+=tx((keys.length>1?'KDEKOLI':'SEZNAM')+'\n',{em:true,w:2});
-  g.forEach(it=>{x+=tx(prnRow(it.n,qTxt(it)),{em:true});const o=k?best(it.n):null;
+  g.forEach(it=>{x+=tx(prnRow(it.n,qCol(it)),{em:true});const o=k?best(it.n):null;
    const sub=[o?o.c+(o.m?' / '+o.m:''):'',it.pozn||''].filter(Boolean).join(' · ');if(sub)x+=tx(wrapP(sub)+'\n')})}
  x+=tx('-'.repeat(COLS)+'\n');
  if(SUM)x+=tx('Akční položky celkem ≈ '+kc(Math.round(SUM))+'\n',{em:true});

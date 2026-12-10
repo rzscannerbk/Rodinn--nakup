@@ -1,5 +1,5 @@
 // service worker: aplikace funguje i bez signálu v obchodě
-const VERZE='nakup-1.12';
+const VERZE='nakup-1.13';
 const SOUBORY=['./','index.html','manifest.json','ikona-180.png','ikona-192.png','ikona-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERZE).then(c=>c.addAll(SOUBORY)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERZE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

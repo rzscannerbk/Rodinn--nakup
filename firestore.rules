@@ -28,6 +28,11 @@ service cloud.firestore {
       match /polozky/{id} {
         allow read, write: if clen(rid);
       }
+      // uložené nákupy (historie útraty)
+      match /nakupy/{id} {
+        allow read, create: if clen(rid);
+        allow update, delete: if clen(rid);
+      }
     }
 
     // kód pozvánky → rodina (číst jde jen konkrétní kód, ne seznam)

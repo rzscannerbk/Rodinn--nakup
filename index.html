@@ -128,6 +128,15 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #flt::after{content:'';flex:0 0 12px}
 #flt .mav{width:18px;height:18px;font-size:10px}
 #vSeznam.kb #news,#vSeznam.kb #flt{display:none}
+.kr{display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;min-height:58px;border-top:1px solid var(--l)}
+.kr:first-child{border-top:0}
+.kr .f{flex:1;min-width:0}
+.kr .f div{font-size:15px;font-weight:600}
+.kr .f small{display:block;font-size:12px;color:var(--m);margin-top:2px}
+.kp{min-width:92px;height:40px;border-radius:10px;border:0;background:var(--gx);color:#1F5A3C;font-size:15px;font-weight:700;padding:0 10px;text-align:right;flex:none}
+.kp.man{background:#fff;border:2px solid var(--g);color:var(--t)}
+.kp.none{background:#fff;border:1px dashed #9AA59F;color:#9AA59F;font-size:14px;font-weight:600;text-align:center}
+input.kp{outline:0;border:2px solid var(--g);background:#fff;color:var(--t);width:92px}
 .empty{text-align:center;color:var(--m);padding:40px 20px;font-size:15px;line-height:1.5}
 .lnk{border:0;background:none;color:var(--g);font-weight:600;font-size:13px;padding:8px 0}
 /* spodní panel */
@@ -336,6 +345,20 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
   </div>
 </section>
 
+<!-- košík: nakoupené zboží s cenami -->
+<section id="shKos" class="sh" aria-label="V košíku">
+  <div class="shh">
+    <button class="ico" data-close aria-label="Zpět na seznam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0"><h2>V košíku</h2><div class="sub">Klepni na cenu a dopiš, co jsi zaplatil</div></div>
+  </div>
+  <div class="shb" id="kList"></div>
+  <div style="background:#fff;border-radius:22px 22px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 24px rgba(23,32,27,.10)">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span class="sub" id="kCnt" style="margin:0;font-size:14px"></span><b id="kSum" style="font-size:28px;letter-spacing:-.5px;white-space:nowrap"></b></div>
+    <div class="sub" id="kNote" style="margin-top:-8px"></div>
+    <div style="display:flex;gap:10px"><button class="btn red" id="kDel" style="flex:1;width:auto">Smazat koupené</button><button class="btn" id="kSave" style="flex:1">Uložit nákup</button></div>
+  </div>
+</section>
+
 <!-- akce v obchodech -->
 <section id="shAkce" class="sh" aria-label="Akce v obchodech">
   <div class="shh">
@@ -409,8 +432,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.16';
+const VER='1.17';
 const CHANGELOG=[
+ ['1.17','prosinec 2026',['Klepnutím na košík se ukáže nakoupené zboží s cenami a celkovou cenou, cenu jde dopsat ručně','Uložit nákup: zapíše nákup do historie a vyprázdní košík']],
  ['1.16','prosinec 2026',['Odstraněn pruh „Akce na…“ (akce dál pod štítkem obchodu)','Opraven vzhled filtru Nové']],
  ['1.15','prosinec 2026',['U položek od ostatních je kolečko s iniciálou člena, nové položky jsou žlutě','Po otevření banner, co kdo přidal od poslední návštěvy','Filtr Vše / Moje / členové / Nové','Opraveno: v detailu položky se už neukazuje Globus']],
  ['1.14','prosinec 2026',['Členové rodiny a pozvánka jsou v Nastavení (sekce Rodina), záhlaví je přehlednější']],
@@ -620,7 +644,7 @@ function render(){
  $('avs').innerHTML=cl.map(u=>`<span class="av">${esc((jm[u]||'?').trim().charAt(0).toUpperCase())}</span>`).join('');
  const d=cenyDen(),dd=pd(d);
  $('stripT').textContent=CENY&&CENY.u?`Akce na ${d===today()?'dnešek':DNY[dd.getDay()]} ${dm(d)} · přepočet každý den ve 22:00`:'Ceny z letáků se přepočítají dnes ve 22:00';
- renderNews();renderFlt();
+ renderNews();renderFlt();$('kos').classList.remove('hid');$('kosN').textContent=POL.filter(p=>p.ok).length;
  const open=POL.filter(p=>!p.ok&&filtrOk(p)).sort((a,b)=>(a.kdy||0)-(b.kdy||0)),done=POL.filter(p=>p.ok&&filtrOk(p)).sort((a,b)=>(b.okKdy||0)-(a.okKdy||0));
  const G={};open.forEach(it=>{const o=best(it.n);(G[o?o.s:'']=G[o?o.s:'']||[]).push(it)});
  const keys=Object.keys(G).filter(k=>k).sort((a,b)=>G[b].length-G[a].length||a.localeCompare(b,'cs'));if(G[''])keys.push('');
@@ -630,7 +654,7 @@ function render(){
   else html+=`<div class="gh"><b class="kd">${keys.length>1?'Kdekoli':'Seznam'}</b></div>`;
   html+=`<div class="${SW_MODE==='karty'?'cards':'card'}">${g.map(itemHtml).join('')}</div>`}
  if(done.length)html+=`<div class="gh"><b class="kd">V košíku (${done.length})</b><button class="lnk" id="bClear">Smazat koupené</button></div><div class="${SW_MODE==='karty'?'cards':'card'}" id="kosG">${done.map(itemHtml).join('')}</div>`;
- $('kos').classList.toggle('hid',SW_MODE!=='karty');$('kosN').textContent=done.length;
+
  if(POL.length&&!open.length&&!done.length)html=`<div class="empty">V tomhle filtru nic není.<br><button class="lnk" data-f0>Ukázat vše</button></div>`;
  if(!POL.length)html=`<div class="empty">Seznam je prázdný.<br>Napiš dole, co je potřeba koupit.<br>Pozvi rodinu přes + nahoře.</div>`;
  $('list').innerHTML=html;
@@ -640,6 +664,7 @@ function render(){
  if(JUST&&Date.now()<JUST.t){const r=$('list').querySelector(`.swr:not(.done)[data-s="${JUST.s}"]`);if(r){r.querySelector('.it').classList.add('new');const L=$('list'),a=r.getBoundingClientRect(),b=L.getBoundingClientRect();if(a.bottom>b.bottom-10)L.scrollTop+=a.bottom-b.bottom+14;else if(a.top<b.top+10)L.scrollTop-=b.top-a.top+14}}
  if($('shPozvat').classList.contains('on'))renderPozvat();
  if($('shAkce').classList.contains('on'))renderAkce();
+ if($('shKos').classList.contains('on')&&!KEDIT)renderKos();
 }
 $('list').onclick=e=>{if(e.target.closest('[data-f0]')){FILTR='vse';render();return}if(Date.now()-SW_CLICK<450)return;const ob=e.target.closest('[data-obch]');if(ob){openAkce(ob.dataset.obch);return}const row=e.target.closest('.swr');if(!row)return;const it=POL.find(p=>p.id===row.dataset.id);if(!it)return;
  if(e.target.closest('[data-ck]'))toggle(it);else if(e.target.closest('[data-det]'))openDetail(it)};
@@ -667,12 +692,44 @@ function delItem(it){const data={...it};delete data.id;POL=POL.filter(p=>p.id!==
 $('undoB').onpointerdown=e=>e.preventDefault();
 $('undoB').onclick=()=>{if(!UNDO)return;const u=UNDO;UNDO=null;clearTimeout(undoT);$('undo').classList.add('hid');
  F.setDoc(F.doc(db,'rodiny',RID,'polozky',u.id),u.data).then(()=>toast(u.data.n+' vráceno')).catch(()=>toast('Nepovedlo se vrátit'))};
-$('kos').onclick=()=>{const g=$('kosG');if(g)g.previousElementSibling.scrollIntoView({behavior:'smooth',block:'start'});else toast('Košík je zatím prázdný')};
+$('kos').onclick=()=>{renderKos();openSh('shKos')};
+// cena koupené položky: ručně zadaná (it.cena), jinak odhad z akce
+const kosCena=it=>{if(typeof it.cena==='number')return{c:it.cena,man:1};const o=best(it.n),z=o&&odhad(it,o);return z?{c:Math.round(z.c*100)/100,o}:null};
+let KEDIT=null;
+function renderKos(){const d=POL.filter(p=>p.ok).sort((a,b)=>a.n.localeCompare(b.n,'cs'));
+ const G={};d.forEach(it=>{const o=typeof it.cena==='number'?null:best(it.n);const k=o?o.s:'';(G[k]=G[k]||[]).push(it)});
+ const keys=Object.keys(G).filter(k=>k).sort((a,b)=>a.localeCompare(b,'cs'));if(G[''])keys.push('');
+ let SUM=0,bez=0,html='';
+ for(const k of keys){const g=G[k];const st=g.reduce((a,it)=>{const c=kosCena(it);return a+(c?c.c:0)},0);
+  html+=`<div class="gh">${k?stTag(k):'<b class="kd">Bez akce</b>'}<small>${st?kc(st):k?'':'doplň cenu'}</small></div><div class="card">`+g.map(it=>{const c=kosCena(it);if(c)SUM+=c.c;else bez++;
+   const pod=[qTxt(it),c&&c.man?'zadáno ručně':c&&c.o?'akce '+esc(c.o.c)+(c.o.m?' / '+esc(c.o.m):''):''].filter(Boolean).join(' · ');
+   const btn=KEDIT===it.id?`<input class="kp" id="kIn" inputmode="decimal" value="${c?String(c.c).replace('.',','):''}" placeholder="0,00" aria-label="Cena ${esc(it.n)}">`
+    :`<button class="kp ${c?(c.man?'man':''):'none'}" data-kp="${it.id}">${c?kc(c.c):'+ cena'}</button>`;
+   return`<div class="kr"><div class="f"><div>${esc(it.n)}</div><small>${pod}</small></div>${btn}</div>`}).join('')+'</div>'}
+ $('kList').innerHTML=d.length?html:'<div class="empty">Košík je zatím prázdný.<br>Položku do košíku dáš tažením doprava.</div>';
+ $('kCnt').textContent=d.length?`Celkem za ${d.length} ${d.length===1?'položku':d.length<5?'položky':'položek'}`:'';
+ $('kSum').textContent=d.length?kc(Math.round(SUM*100)/100):'';
+ $('kNote').textContent=bez?`${bez} ${bez===1?'položka':bez<5?'položky':'položek'} zatím bez ceny`:'';
+ $('kDel').disabled=$('kSave').disabled=!d.length;
+ const inp=$('kIn');if(inp){inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()};inp.onblur=()=>ulozCenu(KEDIT,inp.value)}}
+async function ulozCenu(id,v){KEDIT=null;const t=String(v).trim(),n=num(t);const it=POL.find(p=>p.id===id);
+ if(it){if(!t){it.cena=undefined}else if(n>=0)it.cena=Math.round(n*100)/100}
+ renderKos();if(!it)return;
+ try{await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',id),{cena:t&&n>=0?Math.round(n*100)/100:null})}catch(e){toast('Cenu se nepovedlo uložit')}}
+$('kList').onclick=e=>{const b=e.target.closest('[data-kp]');if(!b)return;KEDIT=b.dataset.kp;renderKos()};
+$('kDel').onclick=()=>clearDone();
+$('kSave').onclick=async()=>{const d=POL.filter(p=>p.ok);if(!d.length)return;
+ const pol=d.map(it=>{const c=kosCena(it);return{n:it.n,q:+it.q||1,u:it.u||'ks',cena:c?c.c:null,man:!!(c&&c.man),s:c&&c.o?c.o.s:''}});
+ const celkem=Math.round(pol.reduce((a,p)=>a+(p.cena||0),0)*100)/100;
+ if(!confirm(`Uložit nákup za ${kc(celkem)} a vyprázdnit košík?`))return;
+ try{await F.addDoc(F.collection(db,'rodiny',RID,'nakupy'),{kdy:Date.now(),kdo:myName(),kdoUid:U.uid,celkem,bezCeny:pol.filter(p=>p.cena==null).length,polozky:pol});
+  await Promise.all(d.map(p=>F.deleteDoc(F.doc(db,'rodiny',RID,'polozky',p.id))));toast('Nákup uložen ('+kc(celkem)+')');closeSh()}
+ catch(e){console.error(e);toast('Nákup se nepovedlo uložit')}};
 const setSw=m=>{SW_MODE=m;localStorage.setItem('nakup.swipe',m);$('nSw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sw===m));render()};
 $('nSw').onclick=e=>{const b=e.target.closest('[data-sw]');if(b)setSw(b.dataset.sw)};
 function toggle(it){const ok=!it.ok;it.ok=ok;render();
  F.updateDoc(F.doc(db,'rodiny',RID,'polozky',it.id),ok?{ok:true,okKdo:myName(),okKdy:Date.now()}:{ok:false,okKdo:'',okKdy:0}).catch(()=>toast('Nepovedlo se uložit'))}
-async function clearDone(){const d=POL.filter(p=>p.ok);if(!d.length||!confirm(`Smazat ${d.length} koupených položek?`))return;
+async function clearDone(){if($('shKos').classList.contains('on'))setTimeout(()=>{if(!POL.some(p=>p.ok))closeSh()},400);const d=POL.filter(p=>p.ok);if(!d.length||!confirm(`Smazat ${d.length} koupených položek?`))return;
  await Promise.all(d.map(p=>F.deleteDoc(F.doc(db,'rodiny',RID,'polozky',p.id)))).catch(()=>toast('Nepovedlo se smazat'))}
 
 // ==== přidávání a našeptávač ====

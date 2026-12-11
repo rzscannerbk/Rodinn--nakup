@@ -107,6 +107,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #undo{display:flex;align-items:center;gap:12px;background:var(--t);color:#fff;border-radius:14px;padding:0 6px 0 14px;min-height:48px}
 #undo span{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #undo button{height:38px;padding:0 14px;border-radius:10px;border:0;background:#2E7D52;color:#fff;font-weight:700;font-size:14px}
+#qb{display:flex;align-items:center;gap:8px;background:var(--t);color:#fff;border-radius:16px;padding:6px 6px 6px 14px;min-height:52px}
+#qb .f{flex:1;min-width:0;display:flex;flex-direction:column}#qb small{font-size:12px;opacity:.7}
+#qb .f b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qb button{width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+#qb button#qbP{background:#2E7D52}#qbQ{font-size:17px;min-width:52px;text-align:center;white-space:nowrap}
 .seg{display:flex;gap:8px;padding:10px 14px}
 .seg button{flex:1;height:44px;border-radius:12px;border:1px solid var(--b);background:#fff;font-size:14px;font-weight:600}
 .seg button.on{border:2px solid var(--g);background:var(--gx);color:var(--gd)}
@@ -309,6 +314,7 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
   <div id="list"></div>
   <div id="bot">
     <div id="undo" class="hid" role="status"><span id="undoT"></span><button id="undoB">Vrátit</button></div>
+    <div id="qb" class="hid" role="status"><div class="f"><small id="qbL">Přidáno</small><b id="qbN"></b></div><button id="qbM" aria-label="Méně">−</button><b id="qbQ"></b><button id="qbP" aria-label="Více">+</button></div>
     <div id="sum"><span id="sumL"></span><b id="sumP"></b></div>
     <div id="sug"></div>
     <form id="addRow" autocomplete="off">
@@ -462,8 +468,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.20';
+const VER='1.21';
 const CHANGELOG=[
+ ['1.21','prosinec 2026',['Po přidání položky vyjede na 4 s lišta s − a +: množství upravíš hned, klávesnice zůstane otevřená']],
  ['1.20','prosinec 2026',['Místo „přidal(a)“ podle jména: Lukáš přidal, Dagmar přidala (i koupil/a, nakoupil/a, založil/a)']],
  ['1.19','prosinec 2026',['Akce se hledají i pod obecným názvem: Salko = zahuštěné slazené mléko, Jar = prostředek na nádobí, Rama = margarín…','V detailu položky „Hledat akce i jako“: vlastní další názvy pro celou rodinu','U takové akce je vidět název z letáku a „jako …“']],
  ['1.18','prosinec 2026',['Účtenky: uložené nákupy jako účtenka (tlačítko v košíku vpravo nahoře a v Nastavení)','Účtenku jde vrátit „Znovu na seznam“, vytisknout na Epsonu nebo smazat','Útrata za aktuální měsíc']],
@@ -755,7 +762,7 @@ $('list').addEventListener('pointerup',swEnd);$('list').addEventListener('pointe
 let UNDO=null,undoT=0;
 function delItem(it){const data={...it};delete data.id;POL=POL.filter(p=>p.id!==it.id);render();
  F.deleteDoc(F.doc(db,'rodiny',RID,'polozky',it.id)).catch(()=>toast('Nepovedlo se smazat'));
- UNDO={id:it.id,data};$('undoT').textContent='Smazáno: '+it.n;$('undo').classList.remove('hid');clearTimeout(undoT);undoT=setTimeout(()=>{UNDO=null;$('undo').classList.add('hid')},5000)}
+ hideQB();UNDO={id:it.id,data};$('undoT').textContent='Smazáno: '+it.n;$('undo').classList.remove('hid');clearTimeout(undoT);undoT=setTimeout(()=>{UNDO=null;$('undo').classList.add('hid')},5000)}
 $('undoB').onpointerdown=e=>e.preventDefault();
 $('undoB').onclick=()=>{if(!UNDO)return;const u=UNDO;UNDO=null;clearTimeout(undoT);$('undo').classList.add('hid');
  F.setDoc(F.doc(db,'rodiny',RID,'polozky',u.id),u.data).then(()=>toast(u.data.n+' vráceno')).catch(()=>toast('Nepovedlo se vrátit'))};
@@ -868,16 +875,29 @@ let SUG=[];
 function renderSug(){const t=$('q').value;SUG=t.trim()?suggest(t):[];const x=norm(parse(t).n);
  $('sug').innerHTML=SUG.map((c,i)=>{const o=best(c.n),ex=POL.find(p=>!p.ok&&slug(p.n)===slug(c.n));
   return`<button type="button" class="sg" data-i="${i}"><span>${hl(c.n,c.x)}</span>${ex?`<small>už v seznamu · ${esc(qTxt(ex))}</small>`:o?stTag(o.s).replace('</span>',' '+esc(o.c)+'</span>'):c.c?'<small>často</small>':''}</button>`}).join('')}
-$('q').oninput=renderSug;
+$('q').oninput=()=>{if(QB&&$('q').value)hideQB();renderSug()};
 $('sug').onpointerdown=e=>e.preventDefault(); // klávesnice zůstane otevřená
 ['pointerdown','mousedown','touchstart'].forEach(t=>$('addB').addEventListener(t,e=>{if(document.activeElement===$('q'))e.preventDefault()},{passive:false}));
 $('addB').addEventListener('touchend',e=>{if(document.activeElement===$('q')){e.preventDefault();$('addRow').requestSubmit()}},{passive:false});
 $('sug').onclick=e=>{const b=e.target.closest('.sg');if(!b)return;$('q').focus();const c=SUG[+b.dataset.i];const p=parse($('q').value);add(c.full?{n:c.n,q:c.q??1,u:c.u||'ks',k:c.k}:{n:c.n,q:p.q??c.q??1,u:p.u||c.u||'ks',k:c.k})};
 $('addRow').onsubmit=e=>{e.preventDefault();$('q').focus();const t=$('q').value.trim();if(!t)return;const cf=CATS[slug(t)]||Object.values(casto()).find(c=>slug(c.n)===slug(t));if(cf){add({n:cf.n,q:cf.q??1,u:cf.u||'ks',k:cf.k||''});return}const p=parse(t);if(!p.n)return;const c=CATS[slug(p.n)]||Object.values(casto()).find(c=>slug(c.n)===slug(p.n));if(c)p.n=c.n;add({n:c?c.n:p.n,q:p.q??(c&&c.q)??1,u:p.u||(c&&c.u)||'ks',k:c&&c.k||''})};
+// lišta po přidání: rychlá úprava množství (zmizí po 4 s nebo dalším psaní)
+let QB=null,qbT=0,qbS=0;
+const krok=(u,q,d)=>u==='g'||u==='ml'?100:(u==='kg'||u==='l')?((d<0?q<=2:q<2)?0.5:1):1;
+function showQB(id,n,q,u,lbl){QB={id,n,q:+q||1,u:u||'ks'};$('qbL').textContent=lbl;$('qbN').textContent=n;$('qbQ').textContent=qTxt(QB);
+ $('undo').classList.add('hid');$('qb').classList.remove('hid');armQB()}
+function armQB(){clearTimeout(qbT);qbT=setTimeout(hideQB,4000)}
+function hideQB(){clearTimeout(qbT);QB=null;$('qb').classList.add('hid')}
+function qbStep(d){if(!QB)return;const st=krok(QB.u,QB.q,d),q=Math.round((QB.q+d*st)*100)/100;armQB();if(q<=0)return;
+ QB.q=q;$('qbQ').textContent=qTxt(QB);const id=QB.id;clearTimeout(qbS);
+ qbS=setTimeout(()=>F.updateDoc(F.doc(db,'rodiny',RID,'polozky',id),{q}).catch(()=>toast('Nepovedlo se uložit')),350)}
+['qbM','qbP'].forEach((id,i)=>{const b=$(id),d=i?1:-1;
+ ['pointerdown','mousedown','touchstart'].forEach(t=>b.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ b.addEventListener('touchend',e=>{e.preventDefault();qbStep(d)},{passive:false});b.onclick=()=>qbStep(d)});
 async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCase()+n.slice(1);JUST={s:slug(n),t:Date.now()+1500};$('q').value='';renderSug();
  const s=slug(n),ex=POL.find(p=>!p.ok&&slug(p.n)===s);
- try{if(ex){const nq=(ex.u===u?(+ex.q||0)+q:q);await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',ex.id),{q:nq,u});toast(n+': teď '+qTxt({q:nq,u}))}
-  else await F.addDoc(F.collection(db,'rodiny',RID,'polozky'),{n,q,u,k:k||'',pozn:'',ok:false,kdo:myName(),kdoUid:U.uid,kdy:Date.now()});
+ try{if(ex){const nq=(ex.u===u?(+ex.q||0)+q:q);showQB(ex.id,n,nq,u,'Už na seznamu, navýšeno');await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',ex.id),{q:nq,u})}
+  else{const r=await F.addDoc(F.collection(db,'rodiny',RID,'polozky'),{n,q,u,k:k||'',pozn:'',ok:false,kdo:myName(),kdoUid:U.uid,kdy:Date.now()});if(r&&r.id)showQB(r.id,n,q,u,'Přidáno')}
   const cc=casto()[s]||{};F.updateDoc(F.doc(db,'rodiny',RID),{['casto.'+s]:{n,u,q,k:k||cc.k||'',c:(cc.c||0)+1}}).catch(()=>{});
   F.setDoc(F.doc(db,'hledane',s),hledDoc(n)).catch(()=>{});
  }catch(e){console.error(e);toast('Nepovedlo se přidat')}}

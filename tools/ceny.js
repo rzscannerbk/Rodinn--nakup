@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Nástroje pro noční přepočet cen z letáků (spouští naplánovaná úloha ve 22:00).
-//   node tools/ceny.js hledane    → zboží, které rodiny hledají (z Firestore), jinak katalog
+//   node tools/ceny.js hledane    → zboží, které rodiny hledají (z Firestore) i s dalšími názvy, jinak katalog
 //   node tools/ceny.js katalog    → zboží z katalogu našeptávače
 //   node tools/ceny.js kontrola   → kontrola ceny.json
 //   node tools/ceny.js historie   → doplní nejnižší ceny z ceny.json do historie.json
@@ -39,10 +39,17 @@ async function hledane() {
     (j.documents || []).forEach(d => {
       const f = d.fields || {};
       const t = +(f.t && (f.t.integerValue || f.t.doubleValue)) || 0;
-      if (Date.now() - t < 60 * 864e5) out.push({ n: f.n.stringValue, id: d.name.split('/').pop() });
+      const a = ((f.a && f.a.arrayValue && f.a.arrayValue.values) || []).map(v => v.stringValue).filter(Boolean);
+      if (Date.now() - t < 60 * 864e5) out.push({ n: f.n.stringValue, id: d.name.split('/').pop(), a });
     });
     tok = j.nextPageToken || '';
   } while (tok);
+  // doplní obecné názvy ze slovníku značek v index.html (SYN), pokud je dokument ještě nemá
+  const sm = html.match(/const SYN=(\{[\s\S]*?\});/);
+  if (sm) {
+    const SYN = require('vm').runInNewContext('(' + sm[1] + ')');
+    out.forEach(x => { const t = ' ' + norm(x.n) + ' '; for (const [k, v] of Object.entries(SYN)) if (t.includes(' ' + k.replace(/-/g, ' ') + ' ')) v.split(',').forEach(y => { if (!x.a.some(z => norm(z) === norm(y))) x.a.push(y); }); });
+  }
   return out;
 }
 
@@ -157,7 +164,7 @@ function historie() {
   const cmd = process.argv[2];
   if (cmd === 'katalog') katalog().forEach(x => console.log(`${slug(x.n)}\t${x.n}\t${x.k}`));
   else if (cmd === 'hledane') {
-    try { const L = await hledane(); L.forEach(x => console.log(`${x.id}\t${x.n}`)); console.error(`(${L.length} hledaných položek)`); }
+    try { const L = await hledane(); L.forEach(x => console.log(`${x.id}\t${x.n}${x.a && x.a.length ? '\t(hledej i jako: ' + x.a.join(', ') + ')' : ''}`)); console.error(`(${L.length} hledaných položek)`); }
     catch (e) { console.error('Firestore nedostupný (' + e.message + '), použij WebFetch podle postupu nebo katalog.'); process.exit(2); }
   }
   else if (cmd === 'kontrola') kontrola();

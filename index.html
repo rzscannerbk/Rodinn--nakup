@@ -336,6 +336,11 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
       <span style="font-size:12px;font-weight:600;color:var(--m)">Poznámka</span>
       <textarea id="dPoz" rows="2" maxlength="200" placeholder="např. velké balení, bez laktózy" style="border:0;outline:0;resize:none;background:transparent;font-size:16px;padding:0"></textarea>
     </label>
+    <label class="card" style="padding:10px 14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:12px;font-weight:600;color:var(--m)">Hledat akce i jako</span>
+      <input id="dAl" maxlength="120" placeholder="např. zahuštěné mléko, kakao" autocomplete="off" style="border:0;outline:0;background:transparent;font-size:16px;padding:0">
+      <small id="dAlS" style="color:var(--m);font-size:12px"></small>
+    </label>
     <div class="lbl" id="dAkL"></div>
     <div class="card" id="dAk"></div>
     <div class="card hid" id="dHi" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px"></div>
@@ -457,8 +462,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.18';
+const VER='1.19';
 const CHANGELOG=[
+ ['1.19','prosinec 2026',['Akce se hledají i pod obecným názvem: Salko = zahuštěné slazené mléko, Jar = prostředek na nádobí, Rama = margarín…','V detailu položky „Hledat akce i jako“: vlastní další názvy pro celou rodinu','U takové akce je vidět název z letáku a „jako …“']],
  ['1.18','prosinec 2026',['Účtenky: uložené nákupy jako účtenka (tlačítko v košíku vpravo nahoře a v Nastavení)','Účtenku jde vrátit „Znovu na seznam“, vytisknout na Epsonu nebo smazat','Útrata za aktuální měsíc']],
  ['1.17','prosinec 2026',['Klepnutím na košík se ukáže nakoupené zboží s cenami a celkovou cenou, cenu jde dopsat ručně','Uložit nákup: zapíše nákup do historie a vyprázdní košík']],
  ['1.16','prosinec 2026',['Odstraněn pruh „Akce na…“ (akce dál pod štítkem obchodu)','Opraven vzhled filtru Nové']],
@@ -533,6 +539,23 @@ const KAT={
 };
 const CAT=[];for(const[k,v]of Object.entries(KAT))v.split(',').forEach(x=>{let[n,u='ks',q='1']=x.split('/');n=n.charAt(0).toUpperCase()+n.slice(1);CAT.push({n,u,q:+q,k,s:slug(n)})});
 const CATS=Object.fromEntries(CAT.map(c=>[c.s,c]));
+// značka → obecný název, pod kterým bývá zboží v letácích (akce se hledají i pod ním)
+const SYN={
+'salko':'zahuštěné slazené mléko,zahuštěné mléko','granko':'kakao,kakaový nápoj','nesquik':'kakao,kakaový nápoj','pikao':'kakao',
+'rama':'margarín,rostlinný tuk','flora':'margarín,rostlinný tuk','hera':'margarín,rostlinný tuk','perla':'margarín,rostlinný tuk','vita':'rostlinný tuk',
+'nutella':'oříšková pomazánka,čokoládová pomazánka','pribinacek':'tvarohový dezert','jogobella':'ovocný jogurt','activia':'jogurt',
+'kofola':'kola','coca-cola':'kola','pepsi':'kola','mattoni':'minerální voda','magnesia':'minerální voda','rajec':'pramenitá voda','bonaqua':'pramenitá voda',
+'jacobs':'mletá káva,zrnková káva','tchibo':'mletá káva,zrnková káva','nescafe':'instantní káva','lipton':'čaj',
+'milka':'čokoláda','orion':'čokoláda','studentska':'čokoláda','tatranka':'oplatky','heinz':'kečup','hellmann':'majonéza','hame':'paštika',
+'jar':'prostředek na nádobí','pur':'prostředek na nádobí','savo':'dezinfekce,čistič','domestos':'wc čistič,dezinfekce','cif':'čisticí krém',
+'ariel':'prací gel,prací prášek','persil':'prací gel,prací prášek','lenor':'aviváž','silan':'aviváž','vanish':'odstraňovač skvrn',
+'tempo':'papírové kapesníky','zewa':'papírové kapesníky,kuchyňské utěrky','jordan':'zubní kartáček','colgate':'zubní pasta','blend-a-med':'zubní pasta',
+'pampers':'plenky','nivea':'krém','rexona':'deodorant','old-spice':'deodorant','gillette':'holicí strojek'};
+for(const k in SYN)SYN[k]=SYN[k].split(',');
+// další názvy položky: ze slovníku značek + co si rodina dopsala v detailu
+const synOf=n=>{const x=' '+norm(n)+' ',o=[];for(const k in SYN)if(x.includes(' '+k.replace(/-/g,' ')+' '))o.push(...SYN[k]);return o};
+const aliasRod=n=>(ROD&&ROD.alias&&ROD.alias[slug(n)])||[];
+const aliasy=(n,extra)=>{const s=slug(n),seen=new Set([s]),o=[];for(const a of[...(extra??aliasRod(n)),...synOf(n)]){const k=slug(a);if(k&&!seen.has(k)){seen.add(k);o.push(a.trim())}}return o};
 
 // ==== stav ====
 let U=null,RID=null,ROD=null,POL=[],unsubR=null,unsubP=null,JM='';
@@ -546,7 +569,11 @@ let LETAKY=null,LETMAP={};
 try{LETAKY=JSON.parse(localStorage.getItem('nakup.letaky')||'null')}catch(e){}
 // přiřazení produktu z letáku k položce katalogu (nejdelší shoda celých slov): „Mléko trvanlivé Pragolaktos“ → Mléko trvanlivé
 let CATN=null;const matchCat=n=>{if(!CATN)CATN=CAT.map(c=>[' '+norm(c.n)+' ',c]).sort((a,b)=>b[0].length-a[0].length);const x=' '+norm(n)+' ';for(const[cn,c]of CATN)if(cn.length>4&&x.includes(cn))return c;return null};
-function buildLet(){LETMAP={};if(!LETAKY||!LETAKY.a)return;for(const[st,L]of Object.entries(LETAKY.a))(L||[]).forEach(o=>{const c=matchCat(o.n);if(c)(LETMAP[c.s]=LETMAP[c.s]||[]).push({...o,s:st,l:1})})}
+let LETAL={};
+function letPodle(a){const k=norm(a);if(LETAL[k])return LETAL[k];const W=k.split(' ').filter(w=>w.length>2);const out=[];
+ if(W.length&&LETAKY&&LETAKY.a)for(const[st,L]of Object.entries(LETAKY.a))(L||[]).forEach(o=>{const ow=norm(o.n).split(' ');if(W.every(w=>ow.some(x=>x.startsWith(w))))out.push({...o,s:st,l:1,al:a})});
+ return LETAL[k]=out}
+function buildLet(){LETMAP={};LETAL={};if(!LETAKY||!LETAKY.a)return;for(const[st,L]of Object.entries(LETAKY.a))(L||[]).forEach(o=>{const c=matchCat(o.n);if(c)(LETMAP[c.s]=LETMAP[c.s]||[]).push({...o,s:st,l:1})})}
 buildLet();
 const loadLetaky=()=>fetch('letaky.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.a){LETAKY=j;buildLet();try{localStorage.setItem('nakup.letaky',JSON.stringify(j))}catch(e){}render()}}).catch(()=>{});
 const loadHist=()=>HIST?Promise.resolve(HIST):fetch('historie.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{HIST=j&&j.h?j:{h:{}};return HIST}).catch(()=>({h:{}}));
@@ -557,12 +584,16 @@ const num=t=>parseFloat(String(t).replace(/\s/g,'').replace(/[^\d,.]/g,'').repla
 const pack=m=>{const x=String(m||'').match(/([\d.,]+)\s*(kg|g|ml|l|ks)\b/i);if(!x)return null;let v=num(x[1]),u=x[2].toLowerCase();if(u==='kg'){v*=1000;u='g'}if(u==='l'){v*=1000;u='ml'}return v>0?[v,u]:null};
 // cena za jednotku pro porovnání: Kč/kg, Kč/l, Kč/ks
 const unitPrice=o=>{const P=num(o.c),p=pack(o.m);if(!(P>0))return null;if(!p)return{v:P,j:'bal'};const[v,u]=p;return u==='g'?{v:P/v*1000,j:'kg'}:u==='ml'?{v:P/v*1000,j:'l'}:{v:P/v,j:'ks'}};
-const offersRaw=n=>{if(!CENY||!CENY.p)return[];const s=slug(n);let L=CENY.p[s];
- if(!L){const w=s.split('-');for(let i=w.length-1;i>0&&!L;i--)L=CENY.p[w.slice(0,i).join('-')]}
+const offersRaw=(n,extra)=>{const s=slug(n);let L=CENY&&CENY.p?CENY.p[s]:null;
+ if(!L&&CENY&&CENY.p){const w=s.split('-');for(let i=w.length-1;i>0&&!L;i--)L=CENY.p[w.slice(0,i).join('-')]}
  L=Array.isArray(L)?L:L?[L]:[];const ls=LETMAP[s]||(CATS[s]?[]:LETMAP[(matchCat(n)||{}).s]||[]);
- return[...L,...ls.filter(o=>!L.some(p=>p.s===o.s))]};
-const offers=n=>{const d=cenyDen(),on=((ROD&&ROD.obchody)||OBCHODY.map(o=>o[0])).filter(x=>OB[x]);
- return offersRaw(n).filter(o=>o&&o.s&&on.includes(o.s)&&(!o.do||o.do>=d)&&(!o.od||o.od<=d)).map(o=>({...o,up:unitPrice(o)})).sort((a,b)=>((a.up||{}).v??1e9)-((b.up||{}).v??1e9))};
+ const R=[...L,...ls.filter(o=>!L.some(p=>p.s===o.s))];
+ // akce pod dalšími názvy (Salko → zahuštěné slazené mléko)
+ for(const a of aliasy(n,extra)){const k=slug(a);let A=CENY&&CENY.p?CENY.p[k]:null;A=Array.isArray(A)?A:A?[A]:[];
+  for(const o of[...A.map(x=>({...x,al:a})),...letPodle(a)])if(!R.some(p=>p.s===o.s&&p.n===o.n&&p.c===o.c))R.push(o)}
+ return R};
+const offers=(n,extra)=>{const d=cenyDen(),on=((ROD&&ROD.obchody)||OBCHODY.map(o=>o[0])).filter(x=>OB[x]);
+ return offersRaw(n,extra).filter(o=>o&&o.s&&on.includes(o.s)&&(!o.do||o.do>=d)&&(!o.od||o.od<=d)).map(o=>({...o,up:unitPrice(o)})).sort((a,b)=>((a.up||{}).v??1e9)-((b.up||{}).v??1e9))};
 const best=n=>offers(n)[0]||null;
 // odhad ceny položky: balení se kupují celá; cena za 1 kg / 100 g úměrně váze
 function odhad(it,o){const P=num(o.c);if(!(P>0))return null;const p=pack(o.m);let q=+it.q||1,u=it.u||'ks';
@@ -573,7 +604,7 @@ function odhad(it,o){const P=num(o.c);if(!(P>0))return null;const p=pack(o.m);le
  if(u!==p[1])return{k:1,c:P};
  if(/^\s*(1\s*kg|100\s*g|1\s*l)\s*$/i.test(o.m))return{w:1,c:P*q/p[0]};
  const k=Math.max(1,Math.ceil(q/p[0]-.05));return{k,c:P*k}}
-const offTxt=o=>`${esc(o.c)}${o.m?' / '+esc(o.m):''}${o.do?' · do '+dm(o.do):''}`;
+const offTxt=o=>`${esc(o.c)}${o.m?' / '+esc(o.m):''}${o.al&&o.n?' · '+esc(o.n.length>28?o.n.slice(0,27)+'…':o.n):''}${o.do?' · do '+dm(o.do):''}`;
 
 // ==== přihlášení ====
 const kodZUrl=new URLSearchParams(location.search).get('kod');
@@ -838,7 +869,7 @@ async function add({n,q,u,k}){if(!RID)return;n=n.trim();n=n.charAt(0).toUpperCas
  try{if(ex){const nq=(ex.u===u?(+ex.q||0)+q:q);await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',ex.id),{q:nq,u});toast(n+': teď '+qTxt({q:nq,u}))}
   else await F.addDoc(F.collection(db,'rodiny',RID,'polozky'),{n,q,u,k:k||'',pozn:'',ok:false,kdo:myName(),kdoUid:U.uid,kdy:Date.now()});
   const cc=casto()[s]||{};F.updateDoc(F.doc(db,'rodiny',RID),{['casto.'+s]:{n,u,q,k:k||cc.k||'',c:(cc.c||0)+1}}).catch(()=>{});
-  F.setDoc(F.doc(db,'hledane',s),{n,t:Date.now()}).catch(()=>{});
+  F.setDoc(F.doc(db,'hledane',s),hledDoc(n)).catch(()=>{});
  }catch(e){console.error(e);toast('Nepovedlo se přidat')}}
 
 // iPhone: spodní panel nad klávesnicí
@@ -853,16 +884,18 @@ if(window.visualViewport){const vv=visualViewport,el=$('vSeznam'),kbOpen=()=>inn
 // ==== detail položky ====
 let DET=null;
 const STEP={ks:1,bal:1,g:100,kg:.5,ml:250,l:.5};
-function openDetail(it){DET=it;$('dN').value=it.n;$('dQ').value=fmt(+it.q||1,2);$('dU').value=it.u||'ks';$('dPoz').value=it.pozn||'';
+function openDetail(it){DET=it;$('dN').value=it.n;$('dQ').value=fmt(+it.q||1,2);$('dU').value=it.u||'ks';$('dPoz').value=it.pozn||'';$('dAl').value=aliasRod(it.n).join(', ');
  $('dKdo').textContent=[it.k,it.kdo?'přidal(a) '+it.kdo+(it.kdy?' '+new Date(it.kdy).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):''):''].filter(Boolean).join(' · ');
  renderDetOffers();openSh('shDetail');
  $('dHi').classList.add('hid');loadHist().then(h=>{if(DET===it)renderHist(h)})}
-function renderDetOffers(){const n=$('dN').value||DET.n,L=offers(n),d=cenyDen(),on=((ROD&&ROD.obchody)||[]).filter(x=>OB[x]);
+const dAlL=()=>$('dAl').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5);
+function renderDetOffers(){const n=$('dN').value||DET.n,L=offers(n,dAlL()),sy=synOf(n),d=cenyDen(),on=((ROD&&ROD.obchody)||[]).filter(x=>OB[x]);
+ $('dAlS').textContent=sy.length?'Automaticky i: '+sy.join(', '):'Odděl čárkou. Platí pro celou rodinu.';
  $('dAkL').textContent=`Akce na ${d===today()?'dnešek':DNY[pd(d).getDay()]} ${dm(d)}`;
  const it={q:num($('dQ').value)||1,u:$('dU').value};
  const bez=on.filter(s=>!L.some(o=>o.s===s));
  $('dAk').innerHTML=L.map((o,i)=>{const z=odhad(it,o);const up=o.up&&o.up.j!=='bal'?o.up.v.toFixed(2).replace('.',',')+' Kč/'+o.up.j:'';
-  return`<div class="of ${i?'':'best'}">${stTag(o.s)}<div class="f"><div>${esc(o.n||n)}${o.m?' '+esc(o.m):''}</div><small>${[i?'':'nejlevněji',up,o.do?'do '+dm(o.do):'',z&&z.k>1?z.k+' bal. ≈ '+kc(Math.round(z.c*10)/10):''].filter(Boolean).join(' · ')}</small></div><b>${esc(o.c)}</b></div>`}).join('')
+  return`<div class="of ${i?'':'best'}">${stTag(o.s)}<div class="f"><div>${esc(o.n||n)}${o.m?' '+esc(o.m):''}</div><small>${[i?'':'nejlevněji',o.al?'jako „'+esc(o.al)+'“':'',up,o.do?'do '+dm(o.do):'',z&&z.k>1?z.k+' bal. ≈ '+kc(Math.round(z.c*10)/10):''].filter(Boolean).join(' · ')}</small></div><b>${esc(o.c)}</b></div>`}).join('')
   +(bez.length?`<div class="of" style="font-size:12px;color:var(--m)">${L.length?esc(bez.join(', '))+': bez akce':'V žádném z obchodů teď není v akci.'}</div>`:'')}
 function renderHist(h){const r=(h.h||{})[slug(DET.n)];const el=$('dHi');if(!r||!r.d||r.d.length<2){el.classList.add('hid');return}
  const L=r.d.slice(-8),mx=Math.max(...L.map(x=>x[1])),mn=Math.min(...L.map(x=>x[1])),last=L[L.length-1][1];
@@ -872,10 +905,13 @@ function renderHist(h){const r=(h.h||{})[slug(DET.n)];const el=$('dHi');if(!r||!
  el.classList.remove('hid')}
 const stepQ=dir=>{const u=$('dU').value,s=STEP[u]||1;let v=num($('dQ').value)||0;v=Math.max(s,Math.round((v+dir*s)*100)/100);$('dQ').value=fmt(v,2);renderDetOffers()};
 $('dMinus').onclick=()=>stepQ(-1);$('dPlus').onclick=()=>stepQ(1);
-$('dU').onchange=renderDetOffers;$('dQ').oninput=renderDetOffers;
+$('dU').onchange=renderDetOffers;$('dAl').oninput=renderDetOffers;$('dQ').oninput=renderDetOffers;
 $('dSave').onclick=async()=>{const n=$('dN').value.trim();if(!n){toast('Položka potřebuje název');return}
  const data={n,q:num($('dQ').value)||1,u:$('dU').value,pozn:$('dPoz').value.trim()};closeSh();
- try{await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',DET.id),data);if(slug(n)!==slug(DET.n))F.setDoc(F.doc(db,'hledane',slug(n)),{n,t:Date.now()}).catch(()=>{})}catch(e){toast('Nepovedlo se uložit')}};
+ const al=dAlL(),old=aliasRod(DET.n),zm=slug(n)!==slug(DET.n)||al.join('|')!==old.join('|');
+ try{await F.updateDoc(F.doc(db,'rodiny',RID,'polozky',DET.id),data);
+  if(zm){await F.updateDoc(F.doc(db,'rodiny',RID),{['alias.'+slug(n)]:al});F.setDoc(F.doc(db,'hledane',slug(n)),hledDoc(n,al)).catch(()=>{})}}catch(e){toast('Nepovedlo se uložit')}};
+const hledDoc=(n,extra)=>{const a=aliasy(n,extra).slice(0,8);return a.length?{n,t:Date.now(),a}:{n,t:Date.now()}};
 $('dDel').onclick=()=>{closeSh();const it=POL.find(p=>p.id===DET.id);if(it)delItem(it)};
 
 // ==== akce v obchodech ====
@@ -999,7 +1035,7 @@ function buildPrint(){const open=POL.filter(p=>!p.ok).sort((a,b)=>(a.kdy||0)-(b.
   if(k){const tot=g.reduce((a,it)=>{const z=odhad(it,best(it.n));return a+(z?z.c:0)},0);SUM+=tot;x+=tx(k.toUpperCase()+'\n',{em:true,w:2})+tx('nákup ≈ '+kc(Math.round(tot))+'\n')}
   else x+=tx((keys.length>1?'KDEKOLI':'SEZNAM')+'\n',{em:true,w:2});
   g.forEach(it=>{x+=tx(prnRow(it.n,qCol(it)),{em:true});const o=k?best(it.n):null;
-   const sub=[o?o.c+(o.m?' / '+o.m:''):'',it.pozn||''].filter(Boolean).join(' · ');if(sub)x+=tx(wrapP(sub)+'\n')})}
+   const sub=[o?o.c+(o.m?' / '+o.m:''):'',o&&o.al&&o.n?o.n:'',it.pozn||''].filter(Boolean).join(' · ');if(sub)x+=tx(wrapP(sub)+'\n')})}
  x+=tx('-'.repeat(COLS)+'\n');
  if(SUM)x+=tx('Akční položky celkem ≈ '+kc(Math.round(SUM))+'\n',{em:true});
  x+=tx(open.length+' položek\n\n');x+=tx('Rodinný nákup · ver. '+VER+'\n',{align:'center'});

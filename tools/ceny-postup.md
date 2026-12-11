@@ -11,7 +11,8 @@ Cíl: do `ceny.json` zapsat **akční** nabídky platné **zítra** pro zboží,
 ## Postup
 
 1. Zítřejší datum = `den` (RRRR-MM-DD, časové pásmo Europe/Prague).
-2. Seznam zboží: `node tools/ceny.js hledane` (vypíše `klíč<TAB>název`).
+2. Seznam zboží: `node tools/ceny.js hledane` (vypíše `klíč<TAB>název`, u některých i `(hledej i jako: …)`).
+   - Když má položka další názvy (značka → obecný název, např. Salko → zahuštěné slazené mléko), hledej akce **i pod nimi**. Nalezené nabídky ulož pod **klíčem původní položky**, do `n` dej přesný název z letáku a přidej `"al": "<název, pod kterým jsi to našel>"`. Aplikace pak ukáže, že jde o náhradu.
    - Když Firestore z příkazové řádky nejde, načti přes WebFetch
      `https://firestore.googleapis.com/v1/projects/<projectId>/databases/(default)/documents/hledane?pageSize=300&key=<apiKey>`
      (projectId a apiKey jsou v `index.html` v `FB_CFG`) a vezmi pole `n`. Klíč = id dokumentu.

@@ -46,8 +46,9 @@ service cloud.firestore {
     match /hledane/{id} {
       allow read: if true;
       allow write: if prihlasen()
-        && request.resource.data.keys().hasOnly(['n', 't'])
-        && request.resource.data.n is string && request.resource.data.n.size() < 60;
+        && request.resource.data.keys().hasOnly(['n', 't', 'a'])
+        && request.resource.data.n is string && request.resource.data.n.size() < 60
+        && (!('a' in request.resource.data) || (request.resource.data.a is list && request.resource.data.a.size() <= 8));
     }
   }
 }

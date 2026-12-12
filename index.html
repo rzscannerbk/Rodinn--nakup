@@ -171,6 +171,23 @@ input.kp{outline:0;border:2px solid var(--g);background:#fff;color:var(--t);widt
 .rc .dt{text-align:center;color:var(--m);font-size:12px;margin-top:2px}
 .rc hr{border:0;border-top:1px dashed #9AA59F;margin:10px 0 8px}
 .rc .ri{display:flex;gap:8px;padding:3px 0}.rc .ri span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.rc .ri .q{width:58px;color:var(--m);flex:none}.rc .ri .c{width:66px;text-align:right;flex:none}
+.rc .ri .c.ed{color:#1F5A3C;text-decoration:underline dotted;cursor:pointer}.rc .ri .c.ed.nic{color:#9AA59F}
+.rc .ri input{width:66px;font:inherit;text-align:right;border:1px solid var(--g);border-radius:4px;padding:1px 3px;flex:none}
+.rc .ri.nav span:first-child::after{content:' ·účtenka';color:var(--m);font-size:10px}
+.rc .zp{display:flex;font-size:13px;color:var(--m);margin-top:2px}.rc .zp span{flex:1}
+.prl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-family:Inter,system-ui,sans-serif}
+.prl .pi{position:relative;width:64px;height:84px;border-radius:6px;overflow:hidden;border:1px solid #C9D0CB;background:#F5F6F4;display:flex;align-items:center;justify-content:center;font:700 12px Inter,sans-serif;color:#B3261E;padding:0}
+.prl .pi img{width:100%;height:100%;object-fit:cover}
+.prl .add{height:84px;flex:1;min-width:150px;border:1.5px dashed #9AA59F;border-radius:8px;background:#fff;color:#1F5A3C;font:600 13px Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.prl .add small{font-weight:400;color:var(--m);font-size:11px}
+#foto{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:flex;flex-direction:column}
+#foto.hid{display:none}#foto .fb{display:flex;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;justify-content:flex-end}
+#foto .fb button{height:40px;padding:0 16px;border-radius:20px;border:0;font:600 14px Inter,sans-serif;background:rgba(255,255,255,.15);color:#fff}
+#foto .fs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;justify-content:center;align-items:flex-start;touch-action:pan-x pan-y pinch-zoom}
+#foto img{width:100%;height:auto}
+#shCt{z-index:12}#shCt .shf{padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);flex-shrink:0}.ctr{background:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-shrink:0}
+.ctr input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}.ctr .f{flex:1;min-width:0}.ctr small{display:block;color:var(--m);font-size:12px;overflow-wrap:anywhere}
+.ctr input.cn{width:78px;font:600 15px Inter,sans-serif;text-align:right;border:1px solid #C9D0CB;border-radius:8px;padding:6px;flex:none}
 .rc .tot{display:flex;font-weight:700;font-size:16px}.rc .tot span{flex:1}
 .rc .nt{color:var(--m);font-size:11px;margin-top:4px}
 .rc .bt{display:flex;gap:8px;margin-top:14px;font-family:inherit}
@@ -421,6 +438,17 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 </section>
 
 <!-- nastavení: obchody a ceny -->
+<!-- ceny přečtené z PDF účtenky -->
+<section id="shCt" class="sh" aria-label="Ceny z účtenky">
+  <div class="shh">
+    <button class="ico" data-close aria-label="Zpět"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;min-width:0"><h2>Ceny z účtenky</h2><div class="sub" id="ctSub">Zkontroluj a potvrď</div></div>
+  </div>
+  <div class="shb" id="ctList"></div>
+  <div class="shf"><button class="btn p" id="ctGo" style="width:100%">Použít ceny</button></div>
+</section>
+<div id="foto" class="hid" role="dialog" aria-label="Účtenka"><div class="fb"><button id="fDel" style="color:#FFB4AB">Smazat</button><button id="fX">Zavřít</button></div><div class="fs"><img id="fImg" alt="Fotka účtenky"></div></div>
+<input type="file" id="prIn" accept="image/*,application/pdf" hidden>
 <!-- účtenky: uložené nákupy -->
 <section id="shHist" class="sh" aria-label="Účtenky">
   <div class="shh">
@@ -468,8 +496,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.21';
+const VER='1.22';
 const CHANGELOG=[
+ ['1.22','prosinec 2026',['Účtenky: přidání fotky nebo PDF účtenky (fotka se zmenší a uloží, klepnutím se zvětší)','Z PDF účtenky (Lidl Plus, Kaufland, Albert…) se ceny načtou a spárují s položkami; co bylo na účtence navíc, jde přidat','Ceny na účtence jdou doplnit nebo opravit klepnutím']],
  ['1.21','prosinec 2026',['Po přidání položky vyjede na 4 s lišta s − a +: množství upravíš hned, klávesnice zůstane otevřená']],
  ['1.20','prosinec 2026',['Místo „přidal(a)“ podle jména: Lukáš přidal, Dagmar přidala (i koupil/a, nakoupil/a, založil/a)']],
  ['1.19','prosinec 2026',['Akce se hledají i pod obecným názvem: Salko = zahuštěné slazené mléko, Jar = prostředek na nádobí, Rama = margarín…','V detailu položky „Hledat akce i jako“: vlastní další názvy pro celou rodinu','U takové akce je vidět název z letáku a „jako …“']],
@@ -826,18 +855,110 @@ function renderUct(){const L=$('hList');
  $('hSub').textContent=pocet(NAK.length).replace(/položk\w*/,NAK.length===1?'uložený nákup':NAK.length<5?'uložené nákupy':'uložených nákupů');
  const P=sel.polozky||[],obch=[...new Set(P.map(p=>p.s).filter(Boolean))],bez=P.filter(p=>p.cena==null).length;
  let h=`<div class="rc"><div class="hd">${esc((ROD&&ROD.nazev)||'RODINNÝ NÁKUP').toUpperCase()}</div><div class="dt">${esc(hDat(sel.kdy))} · ${esc(sel.kdo||'')}</div><hr>`;
- h+=P.map(p=>`<div class="ri"><span>${esc(p.n)}</span><span class="q">${esc(qTxt(p))}</span><span class="c">${p.cena==null?'----':kcR(p.cena)}</span></div>`).join('');
+ h+=P.map((p,i)=>`<div class="ri${p.z==='uctenka'?' nav':''}"><span>${esc(p.n)}</span><span class="q">${esc(qTxt(p))}</span><span class="c ed${p.cena==null?' nic':''}" data-pc="${i}">${p.cena==null?'----':kcR(p.cena)}</span></div>`).join('');
  h+=`<hr><div class="tot"><span>CELKEM</span>${kc(sel.celkem||0)}</div>`;
- const nt=[bez?pocet(bez)+' bez ceny':'',obch.length?'akce '+obch.join(', '):''].filter(Boolean).join(' · ');if(nt)h+=`<div class="nt">${esc(nt)}</div>`;
+ if(sel.zaplaceno!=null&&Math.abs(sel.zaplaceno-(sel.celkem||0))>0.009)h+=`<div class="zp"><span>Zaplaceno podle účtenky</span>${kc(sel.zaplaceno)}</div>`;
+ const nt=[bez?pocet(bez)+' bez ceny · klepni na ----':'',obch.length?'akce '+obch.join(', '):''].filter(Boolean).join(' · ');if(nt)h+=`<div class="nt">${esc(nt)}</div>`;
+ h+=prilHtml(sel);
  h+=`<div class="bt"><button class="p" id="hZnovu">Znovu na seznam</button><button id="hTisk">Vytisknout</button></div><button class="del" id="hDel">Smazat účtenku</button></div>`;
  const ost=NAK.filter(n=>n!==sel);
  if(ost.length)h+=`<div class="lbl" style="margin-top:6px">${sel===NAK[0]?'Starší účtenky':'Další účtenky'}</div>`+ost.map(n=>`<button class="ro" data-h="${esc(n.id)}">${hAv(n)}<span class="f">${esc(hKr(n.kdy))} · ${esc(pocet((n.polozky||[]).length))}</span><b>${kcR(n.celkem||0)}</b></button>`).join('');
  h+=`<div class="hsum" style="margin-top:6px"><span class="sub" style="margin:0">Útrata za ${d.toLocaleDateString('cs-CZ',{month:'long'})}</span><b>${kc(sumM)}</b></div>`;
  L.innerHTML=h;
+ subPril(sel.id);
  $('hZnovu').onclick=()=>znovu(sel);$('hTisk').onclick=()=>tiskUctenky(sel);
  $('hDel').onclick=async()=>{if(!confirm(`Smazat účtenku z ${hKr(sel.kdy)} za ${kc(sel.celkem||0)}?`))return;HSEL=null;
   try{await F.deleteDoc(F.doc(db,'rodiny',RID,'nakupy',sel.id));toast('Účtenka smazána')}catch(e){toast('Nepovedlo se smazat')}}}
 $('hList').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;HSEL=b.dataset.h;renderUct();$('hList').scrollTop=0});
+// ---- ruční ceny na účtence ----
+const prepocet=P=>{const c=Math.round(P.reduce((a,p)=>a+(p.cena!=null?+p.cena:0),0)*100)/100;return{celkem:c,bezCeny:P.filter(p=>p.cena==null).length}};
+async function ulozPol(n,P,extra={}){try{await F.updateDoc(F.doc(db,'rodiny',RID,'nakupy',n.id),{polozky:P,...prepocet(P),...extra})}catch(e){console.error(e);toast('Nepovedlo se uložit')}}
+$('hList').addEventListener('click',e=>{const c=e.target.closest('[data-pc]');if(!c||c.querySelector('input'))return;
+ const n=NAK.find(x=>x.id===HSEL)||NAK[0],i=+c.dataset.pc,p=(n.polozky||[])[i];if(!p)return;
+ const inp=document.createElement('input');inp.inputMode='decimal';inp.enterKeyHint='done';inp.value=p.cena==null?'':String(p.cena).replace('.',',');inp.placeholder='Kč';
+ c.textContent='';c.appendChild(inp);inp.focus();let hot=false;
+ const ok=async()=>{if(hot)return;hot=true;const v=inp.value.trim().replace(/\s|kč/gi,'').replace(',','.');const num=v===''?null:Math.round(parseFloat(v)*100)/100;
+  if(v!==''&&(isNaN(num)||num<0||num>99999)){toast('Neplatná cena');renderUct();return}
+  const P=(n.polozky||[]).map((x,j)=>j===i?{...x,cena:num,man:true}:x);n.polozky=P;Object.assign(n,prepocet(P));renderUct();ulozPol(n,P)};
+ inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();inp.blur()}});inp.addEventListener('blur',ok)});
+// ---- přílohy: fotka / PDF účtenky (ukládá se zmenšená do Firestore) ----
+let PRIL={},unsubPr=null,PRID=null,FOTO=null;
+function subPril(id){if(PRID===id)return;unsubPr&&unsubPr();PRID=id;
+ unsubPr=F.onSnapshot(F.collection(db,'rodiny',RID,'nakupy',id,'prilohy'),qs=>{const a=[];qs.forEach(d=>a.push({id:d.id,...d.data()}));a.sort((x,y)=>(x.kdy||0)-(y.kdy||0));PRIL[id]=a;
+  const box=$('prl');if(box&&box.dataset.n===id)box.outerHTML=prilHtml(NAK.find(n=>n.id===id)||{id})},e=>console.error(e))}
+function prilHtml(n){const a=PRIL[n.id]||[];
+ return`<div class="prl" id="prl" data-n="${esc(n.id)}">${a.map(p=>`<button class="pi" data-pr="${esc(p.id)}" aria-label="${p.typ==='pdf'?'PDF účtenky':'Fotka účtenky'}">${p.typ==='img'?`<img src="${p.data}" alt="">`:'PDF'}</button>`).join('')}
+ <button class="add" id="prAdd">📎 Přidat fotku / PDF účtenky<small>${a.some(p=>p.typ==='pdf')?'z PDF už ceny načteny':'z PDF se ceny načtou samy'}</small></button></div>`}
+$('hList').addEventListener('click',e=>{if(e.target.closest('#prAdd')){$('prIn').value='';$('prIn').click();return}
+ const b=e.target.closest('[data-pr]');if(!b)return;const n=NAK.find(x=>x.id===HSEL)||NAK[0],p=(PRIL[n.id]||[]).find(x=>x.id===b.dataset.pr);if(!p)return;
+ FOTO={n,p};if(p.typ==='img'){$('fImg').src=p.data;$('foto').classList.remove('hid')}
+ else if(p.data){const bin=atob(p.data.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const w=window.open(url,'_blank');if(!w)location.href=url}
+ else if(confirm('PDF bylo moc velké, uložil se jen přečtený text. Smazat tuto přílohu?'))smazPril()});
+$('fX').onclick=()=>{$('foto').classList.add('hid');$('fImg').removeAttribute('src')};
+async function smazPril(){if(!FOTO)return;try{await F.deleteDoc(F.doc(db,'rodiny',RID,'nakupy',FOTO.n.id,'prilohy',FOTO.p.id));toast('Příloha smazána')}catch(e){toast('Nepovedlo se smazat')}$('fX').onclick()}
+$('fDel').onclick=()=>{if(confirm('Smazat fotku účtenky?'))smazPril()};
+const MAXD=900000;
+function zmensi(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{let s=Math.min(1,1600/Math.max(im.width,im.height)),q=.72,out='';
+  for(let k=0;k<8;k++){const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);
+   if(out.length<=MAXD)break;if(q>.5)q-=.1;else s*=.8}
+  URL.revokeObjectURL(url);out.length<=MAXD?res(out):rej(new Error('velká'))};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('obrázek'))};im.src=url})}
+const fileData=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+$('prIn').onchange=async()=>{const f=$('prIn').files[0];if(!f)return;const n=NAK.find(x=>x.id===HSEL)||NAK[0];if(!n)return;
+ const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),col=F.collection(db,'rodiny',RID,'nakupy',n.id,'prilohy'),zakl={kdy:Date.now(),kdo:myName(),kdoUid:U.uid};
+ try{if(!pdf){toast('Ukládám fotku…');const data=await zmensi(f);await F.addDoc(col,{...zakl,typ:'img',data});toast('Fotka účtenky uložena · ceny doplň klepnutím na ----');return}
+  toast('Čtu PDF…');const ab=await f.arrayBuffer();const radky=await pdfRadky(ab);
+  const data=await fileData(f);const txt=radky.join('\n').slice(0,200000);
+  await F.addDoc(col,data.length<=MAXD?{...zakl,typ:'pdf',data}:{...zakl,typ:'pdf',text:txt.slice(0,MAXD)});
+  const r=parseUctenka(radky);if(!r.pol.length){toast('V PDF jsem nenašel žádné ceny');return}otevriCt(n,r)}
+ catch(e){console.error(e);toast(pdf?'PDF se nepodařilo přečíst':'Fotku se nepodařilo uložit')}};
+// ---- čtení PDF (pdf.js je přibalený v /lib) ----
+let PDFJS=null;
+async function pdfRadky(ab){if(!PDFJS){PDFJS=await import('./lib/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.mjs'}
+ const doc=await PDFJS.getDocument({data:new Uint8Array(ab)}).promise,out=[];
+ for(let i=1;i<=Math.min(doc.numPages,6);i++){const tc=await (await doc.getPage(i)).getTextContent(),R=[];
+  for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=R.find(z=>Math.abs(z.y-y)<3);if(!r){r={y,it:[]};R.push(r)}r.it.push({x,s:it.str,w:it.width||0})}
+  R.sort((a,b)=>b.y-a.y);for(const r of R){r.it.sort((a,b)=>a.x-b.x);let s='',end=null;for(const t of r.it){if(end!=null)s+=t.x-end>6?'   ':(t.x-end>0.5?' ':'');s+=t.s;end=t.x+t.w}out.push(s.replace(/ /g,' ').trim())}}
+ return out}
+const CENA_RE=/(-?\d{1,5}(?:[ .]\d{3})*[,.]\d{2})(?!\d)/g;
+const toNum=s=>parseFloat(s.replace(/[ .](?=\d{3}\b)/g,'').replace(',','.'));
+const SKIP=/^(celkem|k\s*úhrad|k\s*uhrad|suma|mezisou|platba|platebn|karta|kartou|hotov|vráce|vrace|dph|základ|zaklad|zaokrouhl|sazba|eet|bkp|fik|pkp|dič|dic|ičo|ico|provozovna|pokladn|účtenk|uctenk|datum|čas|zákazník|zakaznik|děkujeme|dekujeme|tel|www|celková|celkova|ušetřil|usetril|body|bonus)/i;
+const TOTAL=/^(celkem|k\s*úhradě|k\s*uhrade|suma|celkov[áa]\s*částka|celkova\s*castka|celkem\s*kč|total)/i;
+function parseUctenka(L){const pol=[];let total=null,cek=null;
+ for(let raw of L){const s=raw.replace(/\s+/g,' ').trim();if(!s)continue;const ceny=[...s.matchAll(CENA_RE)];
+  if(TOTAL.test(s)&&ceny.length){const v=toNum(ceny[ceny.length-1][1]);if(total==null||v>total)total=v;continue}
+  if(SKIP.test(s))continue;
+  const pism=/[a-zá-ž]{2,}/i.test(s.replace(CENA_RE,''));
+  if(!ceny.length){if(pism&&s.length<60)cek=s;continue}
+  const v=toNum(ceny[ceny.length-1][1]);
+  const jm=s.slice(0,ceny[0].index).replace(/\b\d+([,.]\d+)?\s*(ks|x|×|kg|g|l|ml)?\s*[x×*]?\s*$/i,'').replace(/[\s*x×-]+$/,'').trim();
+  if(v<0){const p=pol[pol.length-1];if(p){p.c=Math.round((p.c+v)*100)/100;p.sl=(p.sl||0)+v}continue}
+  if(!/[a-zá-ž]{2,}/i.test(jm)){if(cek){pol.push({t:cek,c:v});cek=null}continue}
+  pol.push({t:jm,c:v});cek=null}
+ return{pol,total}}
+// párování řádků účtenky s položkami nákupu (zkratky: „MLEKO POL.1,5% 1L“ ~ „Mléko“)
+const tok=s=>norm(s).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!/^\d/.test(w));
+function shoda(nm,radek){const A=[...new Set([...tok(nm),...aliasy(nm).flatMap(tok)])],B=tok(radek);if(!A.length||!B.length)return 0;
+ const m=w=>B.some(b=>b===w||(w.length>=4&&b.length>=4&&(b.startsWith(w.slice(0,4))||w.startsWith(b.slice(0,4)))));
+ const T=tok(nm),hit=T.filter(m).length,alias=A.filter(w=>!T.includes(w)).filter(m).length;
+ return Math.max(T.length?hit/T.length:0,alias?0.6:0)+(m(T[0]||'')?0.2:0)}
+let CT=null;
+function otevriCt(n,r){const P=n.polozky||[],used=new Set(),par=[];
+ const kand=[];P.forEach((p,i)=>r.pol.forEach((q,j)=>{const s=shoda(p.n,q.t);if(s>=0.5)kand.push({i,j,s})}));kand.sort((a,b)=>b.s-a.s);
+ const vzato=new Set();for(const k of kand){if(used.has(k.i)||vzato.has(k.j))continue;used.add(k.i);vzato.add(k.j);par.push(k)}
+ CT={n,par:par.sort((a,b)=>a.i-b.i),navic:r.pol.map((q,j)=>({...q,j})).filter(q=>!vzato.has(q.j)),total:r.total,r};
+ let h=`<div class="lbl">Spárováno s nákupem (${par.length} z ${P.length})</div>`;
+ h+=CT.par.map((k,x)=>`<label class="ctr"><input type="checkbox" checked data-cp="${x}"><div class="f"><b>${esc(P[k.i].n)}</b><small>${esc(r.pol[k.j].t)}</small></div><input class="cn" inputmode="decimal" data-cv="${x}" value="${kcR(r.pol[k.j].c)}"></label>`).join('')||'<div class="empty">Nic se nepodařilo spárovat – ceny můžeš doplnit ručně.</div>';
+ if(CT.navic.length)h+=`<div class="lbl">Na účtence navíc – přidat do nákupu?</div>`+CT.navic.map((q,x)=>`<label class="ctr"><input type="checkbox" checked data-np="${x}"><div class="f"><b>${esc(q.t)}</b></div><input class="cn" inputmode="decimal" data-nv="${x}" value="${kcR(q.c)}"></label>`).join('');
+ if(r.total!=null)h+=`<div class="hsum" style="margin-top:6px"><span class="sub" style="margin:0">Celkem na účtence</span><b>${kc(r.total)}</b></div>`;
+ $('ctList').innerHTML=h;$('ctSub').textContent=`${pocet(r.pol.length)} na účtence · zkontroluj a potvrď`;openSh('shCt')}
+$('ctGo').onclick=async()=>{if(!CT)return;const{n}=CT,P=(n.polozky||[]).map(p=>({...p}));const num=v=>{const x=parseFloat(String(v).replace(/\s|kč/gi,'').replace(',','.'));return isNaN(x)?null:Math.round(x*100)/100};
+ CT.par.forEach((k,x)=>{if($('ctList').querySelector(`[data-cp="${x}"]`).checked){const v=num($('ctList').querySelector(`[data-cv="${x}"]`).value);if(v!=null)P[k.i]={...P[k.i],cena:v,man:true,z:P[k.i].z||''}}});
+ CT.navic.forEach((q,x)=>{if($('ctList').querySelector(`[data-np="${x}"]`).checked){const v=num($('ctList').querySelector(`[data-nv="${x}"]`).value);if(v!=null)P.push({n:q.t,q:1,u:'ks',cena:v,man:true,s:'',z:'uctenka'})}});
+ const ex=CT.total!=null?{zaplaceno:CT.total}:{};n.polozky=P;Object.assign(n,prepocet(P),ex);
+ $('shCt').classList.remove('on');renderUct();await ulozPol(n,P,ex);toast('Ceny z účtenky doplněny');CT=null};
 async function znovu(n){const P=n.polozky||[];let pr=0,ji=0;
  for(const p of P){const s=slug(p.n);if(POL.some(x=>!x.ok&&slug(x.n)===s)){ji++;continue}
   try{await F.addDoc(F.collection(db,'rodiny',RID,'polozky'),{n:p.n,q:+p.q||1,u:p.u||'ks',k:(CATS[s]&&CATS[s].k)||'',pozn:'',ok:false,kdo:myName(),kdoUid:U.uid,kdy:Date.now()});pr++}catch(e){console.error(e)}}

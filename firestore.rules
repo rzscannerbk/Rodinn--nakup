@@ -32,6 +32,10 @@ service cloud.firestore {
       match /nakupy/{id} {
         allow read, create: if clen(rid);
         allow update, delete: if clen(rid);
+        // fotka / PDF účtenky (zmenšená, jako data URL)
+        match /prilohy/{pid} {
+          allow read, create, delete: if clen(rid);
+        }
       }
     }
 

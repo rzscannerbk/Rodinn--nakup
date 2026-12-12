@@ -496,8 +496,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.22';
+const VER='1.23';
 const CHANGELOG=[
+ ['1.23','prosinec 2026',['Čtení PDF účtenky: Součet, Částka, Daň a datum už se neberou jako zboží; velká úspora se neodečítá od položky','Klepnutím na PDF jde ceny načíst znovu (staré řádky z účtenky se nahradí)','Řádek „·účtenka“ odebereš smazáním ceny; ceny na účtence vždy se dvěma desetinnými místy','Z účtenky se převezme i množství (Bernard 20 ks, Gouda 0,313 kg) a vrácené lahve jsou samostatné řádky']],
  ['1.22','prosinec 2026',['Účtenky: přidání fotky nebo PDF účtenky (fotka se zmenší a uloží, klepnutím se zvětší)','Z PDF účtenky (Lidl Plus, Kaufland, Albert…) se ceny načtou a spárují s položkami; co bylo na účtence navíc, jde přidat','Ceny na účtence jdou doplnit nebo opravit klepnutím']],
  ['1.21','prosinec 2026',['Po přidání položky vyjede na 4 s lišta s − a +: množství upravíš hned, klávesnice zůstane otevřená']],
  ['1.20','prosinec 2026',['Místo „přidal(a)“ podle jména: Lukáš přidal, Dagmar přidala (i koupil/a, nakoupil/a, založil/a)']],
@@ -841,7 +842,7 @@ const DNYK=['ne','po','út','st','čt','pá','so'];
 const hDat=t=>{const d=new Date(t);return DNYK[d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getFullYear()+' · '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})};
 const hKr=t=>{const d=new Date(t);return DNYK[d.getDay()]+' '+d.getDate()+'. '+(d.getMonth()+1)+'.'};
 const pocet=n=>n+' '+(n===1?'položka':n>1&&n<5?'položky':'položek');
-const kcR=v=>kc(v).replace(' Kč','');
+const kcR=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
 function hAv(n){const s=(n.kdoUid&&memCol(n.kdoUid))||'#5B6660';return`<span class="mav" style="background:${s};width:26px;height:26px;border-radius:13px">${esc((n.kdo||'?').trim().charAt(0).toUpperCase())}</span>`}
 function openHist(){if(!RID)return;HSEL=null;
  if(!unsubH){HLOAD=true;unsubH=F.onSnapshot(F.collection(db,'rodiny',RID,'nakupy'),qs=>{NAK=[];qs.forEach(d=>NAK.push({id:d.id,...d.data()}));NAK.sort((a,b)=>(b.kdy||0)-(a.kdy||0));HLOAD=false;renderUct()},e=>{console.error(e);HLOAD=false;$('hList').innerHTML='<div class="empty">Účtenky se nepovedlo načíst.</div>'})}
@@ -879,6 +880,7 @@ $('hList').addEventListener('click',e=>{const c=e.target.closest('[data-pc]');if
  c.textContent='';c.appendChild(inp);inp.focus();let hot=false;
  const ok=async()=>{if(hot)return;hot=true;const v=inp.value.trim().replace(/\s|kč/gi,'').replace(',','.');const num=v===''?null:Math.round(parseFloat(v)*100)/100;
   if(v!==''&&(isNaN(num)||num<0||num>99999)){toast('Neplatná cena');renderUct();return}
+  if(num==null&&p.z==='uctenka'){if(!confirm(`Odebrat „${p.n}“ z účtenky?`)){renderUct();return}const P=(n.polozky||[]).filter((x,j)=>j!==i);n.polozky=P;Object.assign(n,prepocet(P));renderUct();ulozPol(n,P);return}
   const P=(n.polozky||[]).map((x,j)=>j===i?{...x,cena:num,man:true}:x);n.polozky=P;Object.assign(n,prepocet(P));renderUct();ulozPol(n,P)};
  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();inp.blur()}});inp.addEventListener('blur',ok)});
 // ---- přílohy: fotka / PDF účtenky (ukládá se zmenšená do Firestore) ----
@@ -892,6 +894,7 @@ function prilHtml(n){const a=PRIL[n.id]||[];
 $('hList').addEventListener('click',e=>{if(e.target.closest('#prAdd')){$('prIn').value='';$('prIn').click();return}
  const b=e.target.closest('[data-pr]');if(!b)return;const n=NAK.find(x=>x.id===HSEL)||NAK[0],p=(PRIL[n.id]||[]).find(x=>x.id===b.dataset.pr);if(!p)return;
  FOTO={n,p};if(p.typ==='img'){$('fImg').src=p.data;$('foto').classList.remove('hid')}
+ else if(p.typ==='pdf'&&confirm('Načíst ceny z tohoto PDF znovu?\n(Zrušit = jen otevřít PDF)')){znovuPdf(n,p);return}
  else if(p.data){const bin=atob(p.data.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const w=window.open(url,'_blank');if(!w)location.href=url}
  else if(confirm('PDF bylo moc velké, uložil se jen přečtený text. Smazat tuto přílohu?'))smazPril()});
@@ -914,6 +917,9 @@ $('prIn').onchange=async()=>{const f=$('prIn').files[0];if(!f)return;const n=NAK
   await F.addDoc(col,data.length<=MAXD?{...zakl,typ:'pdf',data}:{...zakl,typ:'pdf',text:txt.slice(0,MAXD)});
   const r=parseUctenka(radky);if(!r.pol.length){toast('V PDF jsem nenašel žádné ceny');return}otevriCt(n,r)}
  catch(e){console.error(e);toast(pdf?'PDF se nepodařilo přečíst':'Fotku se nepodařilo uložit')}};
+async function znovuPdf(n,p){try{let radky;
+ if(p.data){const bin=atob(p.data.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);radky=await pdfRadky(u.buffer)}
+ else radky=(p.text||'').split('\n');const r=parseUctenka(radky);if(!r.pol.length){toast('V PDF jsem nenašel žádné ceny');return}otevriCt(n,r)}catch(e){console.error(e);toast('PDF se nepodařilo přečíst')}}
 // ---- čtení PDF (pdf.js je přibalený v /lib) ----
 let PDFJS=null;
 async function pdfRadky(ab){if(!PDFJS){PDFJS=await import('./lib/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.mjs'}
@@ -922,21 +928,31 @@ async function pdfRadky(ab){if(!PDFJS){PDFJS=await import('./lib/pdf.min.mjs');P
   for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=R.find(z=>Math.abs(z.y-y)<3);if(!r){r={y,it:[]};R.push(r)}r.it.push({x,s:it.str,w:it.width||0})}
   R.sort((a,b)=>b.y-a.y);for(const r of R){r.it.sort((a,b)=>a.x-b.x);let s='',end=null;for(const t of r.it){if(end!=null)s+=t.x-end>6?'   ':(t.x-end>0.5?' ':'');s+=t.s;end=t.x+t.w}out.push(s.replace(/ /g,' ').trim())}}
  return out}
-const CENA_RE=/(-?\d{1,5}(?:[ .]\d{3})*[,.]\d{2})(?!\d)/g;
+const CENA_RE=/(?<![\d.,])(-?\d{1,5}(?:[ .]\d{3})*[,.]\d{2})(?![\d]|[.,]\d)/g;
+const DATUM=/\b\d{1,2}\.\s?\d{1,2}\.\s?(\d{2,4})?\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}\b/;
 const toNum=s=>parseFloat(s.replace(/[ .](?=\d{3}\b)/g,'').replace(',','.'));
-const SKIP=/^(celkem|k\s*úhrad|k\s*uhrad|suma|mezisou|platba|platebn|karta|kartou|hotov|vráce|vrace|dph|základ|zaklad|zaokrouhl|sazba|eet|bkp|fik|pkp|dič|dic|ičo|ico|provozovna|pokladn|účtenk|uctenk|datum|čas|zákazník|zakaznik|děkujeme|dekujeme|tel|www|celková|celkova|ušetřil|usetril|body|bonus)/i;
-const TOTAL=/^(celkem|k\s*úhradě|k\s*uhrade|suma|celkov[áa]\s*částka|celkova\s*castka|celkem\s*kč|total)/i;
+const SKIP=/^(součet|soucet|částka|castka|daň|dan\b|date|datum|úspor|uspor|vaše|vase|ušetř|usetr|zaplacen|brutto|netto|počet|pocet|položek|polozek|terminál|terminal|transakc|autoriz|číslo|cislo|kód|kod|visa|mastercard|maestro|celkem|k\s*úhrad|k\s*uhrad|suma|mezisou|platba|platebn|karta|kartou|hotov|vráce|vrace|dph|základ|zaklad|zaokrouhl|sazba|eet|bkp|fik|pkp|dič|dic|ičo|ico|provozovna|pokladn|účtenk|uctenk|datum|čas|zákazník|zakaznik|děkujeme|dekujeme|tel|www|celková|celkova|ušetřil|usetril|body|bonus)/i;
+const TOTAL=/^(celkem|součet|soucet|částka|castka|k\s*zaplacen|k\s*úhradě|k\s*uhrade|suma|celkov[áa]\s*částka|celkova\s*castka|celkem\s*kč|total)/i;
 function parseUctenka(L){const pol=[];let total=null,cek=null;
+ const prvni=s=>tok(s)[0]||'';
  for(let raw of L){const s=raw.replace(/\s+/g,' ').trim();if(!s)continue;const ceny=[...s.matchAll(CENA_RE)];
-  if(TOTAL.test(s)&&ceny.length){const v=toNum(ceny[ceny.length-1][1]);if(total==null||v>total)total=v;continue}
-  if(SKIP.test(s))continue;
-  const pism=/[a-zá-ž]{2,}/i.test(s.replace(CENA_RE,''));
-  if(!ceny.length){if(pism&&s.length<60)cek=s;continue}
+  if(TOTAL.test(s)&&ceny.length){const v=toNum(ceny[ceny.length-1][1]);if(total==null||v>total)total=v;cek=null;continue}
+  if(SKIP.test(s)||/^[A-Z]\s?=\s?-?\d/.test(s)||(DATUM.test(s)&&!/[a-zá-ž]{3,}.*\d+[,.]\d{2}\s*[A-Z]?$/i.test(s.replace(DATUM,'')))){cek=null;continue}
+  if(!ceny.length){if(/[a-zá-ž]{2,}/i.test(s)&&s.length<60)cek=s.replace(/\s*\*$/,'');continue}
   const v=toNum(ceny[ceny.length-1][1]);
-  const jm=s.slice(0,ceny[0].index).replace(/\b\d+([,.]\d+)?\s*(ks|x|×|kg|g|l|ml)?\s*[x×*]?\s*$/i,'').replace(/[\s*x×-]+$/,'').trim();
-  if(v<0){const p=pol[pol.length-1];if(p){p.c=Math.round((p.c+v)*100)/100;p.sl=(p.sl||0)+v}continue}
-  if(!/[a-zá-ž]{2,}/i.test(jm)){if(cek){pol.push({t:cek,c:v});cek=null}continue}
-  pol.push({t:jm,c:v});cek=null}
+  const jm=s.slice(0,ceny[0].index).replace(/\b\d+([,.]\d+)?\s*(ks|x|×|kg|g|l|ml)?\s*[x×*]?\s*$/i,'').replace(/(\s+[x×*-])+\s*$/,'').trim();
+  const maJm=/[a-zá-ž]{2,}/i.test(jm)&&!/^\d+([,.]\d+)?\s*(kg|g|l|ml|ks)$/i.test(jm),nazev=maJm?jm:cek;cek=null;
+  if(!nazev)continue;
+  // množství z řádku „20 * 17,90 358,00“ nebo „0,313 kg * 219,00 68,55“
+  const qm=s.slice(0,ceny[0].index+ceny[0][0].length).match(/(?:^|\s)(\d+(?:[,.]\d+)?)\s*(kg|g|l|ml|ks)?\s*[*x×]\s*\d{1,5}[,.]\d{2}(?!\d)/i),
+   q=qm?parseFloat(qm[1].replace(',','.')):1,u=qm&&qm[2]?qm[2].toLowerCase():'ks';
+  if(v<0){const p=pol[pol.length-1];
+   // sleva k předchozímu zboží (např. „Bernard 11° … -40,00“ pod Bernardem, „Lidl Plus sleva“)
+   const sleva=p&&-v<p.c&&(/sleva|bonus|akce|card|plus|xtra|kupón|kupon/i.test(nazev)||(prvni(nazev)&&prvni(nazev)===prvni(p.t)));
+   if(sleva){p.c=Math.round((p.c+v)*100)/100;p.sl=(p.sl||0)+v}
+   else pol.push({t:nazev+' (vráceno)',c:v,q,u}); // vrácené lahve, přepravky
+   continue}
+  pol.push({t:nazev,c:v,q,u})}
  return{pol,total}}
 // párování řádků účtenky s položkami nákupu (zkratky: „MLEKO POL.1,5% 1L“ ~ „Mléko“)
 const tok=s=>norm(s).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!/^\d/.test(w));
@@ -945,18 +961,18 @@ function shoda(nm,radek){const A=[...new Set([...tok(nm),...aliasy(nm).flatMap(t
  const T=tok(nm),hit=T.filter(m).length,alias=A.filter(w=>!T.includes(w)).filter(m).length;
  return Math.max(T.length?hit/T.length:0,alias?0.6:0)+(m(T[0]||'')?0.2:0)}
 let CT=null;
-function otevriCt(n,r){const P=n.polozky||[],used=new Set(),par=[];
+function otevriCt(n,r){const P=(n.polozky||[]).filter(p=>p.z!=='uctenka'),used=new Set(),par=[];
  const kand=[];P.forEach((p,i)=>r.pol.forEach((q,j)=>{const s=shoda(p.n,q.t);if(s>=0.5)kand.push({i,j,s})}));kand.sort((a,b)=>b.s-a.s);
  const vzato=new Set();for(const k of kand){if(used.has(k.i)||vzato.has(k.j))continue;used.add(k.i);vzato.add(k.j);par.push(k)}
  CT={n,par:par.sort((a,b)=>a.i-b.i),navic:r.pol.map((q,j)=>({...q,j})).filter(q=>!vzato.has(q.j)),total:r.total,r};
  let h=`<div class="lbl">Spárováno s nákupem (${par.length} z ${P.length})</div>`;
- h+=CT.par.map((k,x)=>`<label class="ctr"><input type="checkbox" checked data-cp="${x}"><div class="f"><b>${esc(P[k.i].n)}</b><small>${esc(r.pol[k.j].t)}</small></div><input class="cn" inputmode="decimal" data-cv="${x}" value="${kcR(r.pol[k.j].c)}"></label>`).join('')||'<div class="empty">Nic se nepodařilo spárovat – ceny můžeš doplnit ručně.</div>';
- if(CT.navic.length)h+=`<div class="lbl">Na účtence navíc – přidat do nákupu?</div>`+CT.navic.map((q,x)=>`<label class="ctr"><input type="checkbox" checked data-np="${x}"><div class="f"><b>${esc(q.t)}</b></div><input class="cn" inputmode="decimal" data-nv="${x}" value="${kcR(q.c)}"></label>`).join('');
+ h+=CT.par.map((k,x)=>`<label class="ctr"><input type="checkbox" checked data-cp="${x}"><div class="f"><b>${esc(P[k.i].n)}</b><small>${esc(r.pol[k.j].t)} · ${esc(qTxt(r.pol[k.j]))}</small></div><input class="cn" inputmode="decimal" data-cv="${x}" value="${kcR(r.pol[k.j].c)}"></label>`).join('')||'<div class="empty">Nic se nepodařilo spárovat – ceny můžeš doplnit ručně.</div>';
+ if(CT.navic.length)h+=`<div class="lbl">Na účtence navíc – přidat do nákupu?</div>`+CT.navic.map((q,x)=>`<label class="ctr"><input type="checkbox" checked data-np="${x}"><div class="f"><b>${esc(q.t)}</b><small>${esc(qTxt(q))}</small></div><input class="cn" inputmode="decimal" data-nv="${x}" value="${kcR(q.c)}"></label>`).join('');
  if(r.total!=null)h+=`<div class="hsum" style="margin-top:6px"><span class="sub" style="margin:0">Celkem na účtence</span><b>${kc(r.total)}</b></div>`;
  $('ctList').innerHTML=h;$('ctSub').textContent=`${pocet(r.pol.length)} na účtence · zkontroluj a potvrď`;openSh('shCt')}
-$('ctGo').onclick=async()=>{if(!CT)return;const{n}=CT,P=(n.polozky||[]).map(p=>({...p}));const num=v=>{const x=parseFloat(String(v).replace(/\s|kč/gi,'').replace(',','.'));return isNaN(x)?null:Math.round(x*100)/100};
- CT.par.forEach((k,x)=>{if($('ctList').querySelector(`[data-cp="${x}"]`).checked){const v=num($('ctList').querySelector(`[data-cv="${x}"]`).value);if(v!=null)P[k.i]={...P[k.i],cena:v,man:true,z:P[k.i].z||''}}});
- CT.navic.forEach((q,x)=>{if($('ctList').querySelector(`[data-np="${x}"]`).checked){const v=num($('ctList').querySelector(`[data-nv="${x}"]`).value);if(v!=null)P.push({n:q.t,q:1,u:'ks',cena:v,man:true,s:'',z:'uctenka'})}});
+$('ctGo').onclick=async()=>{if(!CT)return;const{n}=CT,P=(n.polozky||[]).filter(p=>p.z!=='uctenka').map(p=>({...p}));const num=v=>{const x=parseFloat(String(v).replace(/\s|kč/gi,'').replace(',','.'));return isNaN(x)?null:Math.round(x*100)/100};
+ CT.par.forEach((k,x)=>{if($('ctList').querySelector(`[data-cp="${x}"]`).checked){const v=num($('ctList').querySelector(`[data-cv="${x}"]`).value);if(v!=null){const q=CT.r.pol[k.j];P[k.i]={...P[k.i],cena:v,man:true,z:P[k.i].z||'',...(q.q!==1||q.u!=='ks'?{q:q.q,u:q.u}:{})}}}});
+ CT.navic.forEach((q,x)=>{if($('ctList').querySelector(`[data-np="${x}"]`).checked){const v=num($('ctList').querySelector(`[data-nv="${x}"]`).value);if(v!=null)P.push({n:q.t,q:q.q||1,u:q.u||'ks',cena:v,man:true,s:'',z:'uctenka'})}});
  const ex=CT.total!=null?{zaplaceno:CT.total}:{};n.polozky=P;Object.assign(n,prepocet(P),ex);
  $('shCt').classList.remove('on');renderUct();await ulozPol(n,P,ex);toast('Ceny z účtenky doplněny');CT=null};
 async function znovu(n){const P=n.polozky||[];let pr=0,ji=0;

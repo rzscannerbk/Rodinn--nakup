@@ -17,4 +17,4 @@ jobs:
           node-version: 20
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
       - run: node --max-http-header-size=131072 tools/letaky-stahni.js letaky-data
-      - run: node tools/zkouska-vypis.js letaky-data
+      - run: node tools/letaky-porovnej.js letaky-data 2026-12-16

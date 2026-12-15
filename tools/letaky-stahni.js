@@ -46,9 +46,10 @@ const KROKY = {
     for (const w of ['current', 'next']) {
       const h = await (await get(`https://prodejny.kaufland.cz/nabidka/prehled.html?kloffer-week=${w}`)).text();
       let L = objekty(h, 'offerId'); if (!L.length) L = objekty(h.replace(/&quot;/g, '"').replace(/&amp;/g, '&'), 'offerId');
-      L.forEach(o => m.set(o.offerId, o));
-      const i = h.indexOf('offerId'); uloz(`kaufland-okoli-${w}.txt`, h.slice(Math.max(0, i - 3000), i + 1500));
-      uloz(`kaufland-kategorie-${w}.txt`, [...h.matchAll(/"(?:categor\w*|displayName|name)":"([^"]*)"/g)].map(x => x[0]).filter((x, n, a) => a.indexOf(x) === n).join('\n'));
+      // kategorie = poslední "name" před nabídkou (každá nabídka je i v tematických kategoriích, přednost mají 01–12)
+      const hh = h.includes('{"offerId"') ? h : h.replace(/&quot;/g, '"'); let kat = '';
+      const k = {}; for (const x of hh.matchAll(/"name":"([^"]+)","displayName"|"offerId":"([^"]+)"/g)) if (x[1]) kat = x[1]; else if (!k[x[2]] || /^\d\d[a_]/.test(kat)) k[x[2]] = kat;
+      L.forEach(o => m.set(o.offerId, { ...o, kat: k[o.offerId] }));
     }
     uloz('Kaufland.json', JSON.stringify([...m.values()].map(({ listImage, listImageRenditions, detailImages, video, ...o }) => o))); console.log('Kaufland: ' + m.size + ' nabídek');
   },

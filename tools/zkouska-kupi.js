@@ -50,7 +50,7 @@ async function seznam() {
   console.log(`Firestore: HTTP ${r.status}` + (r.ok ? `, položek na první stránce: ${((await r.json()).documents || []).length}` : ''));
 }
 
-(async () => {
+if (require.main === module) (async () => {
   try { await seznam(); } catch (e) { console.log('Firestore: ' + e.message); }
   try { await main(); } catch (e) { console.error('CHYBA: ' + e.message); process.exitCode = 1; }
 })();

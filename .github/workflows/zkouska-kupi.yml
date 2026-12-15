@@ -1,4 +1,4 @@
-name: Zkouška stahování z kupi.cz
+name: Zkouška stahování letáků
 # Běží jen z větve zkouska-kupi nebo ručně. Nic nezapisuje ani nenasazuje.
 on:
   push:
@@ -9,10 +9,11 @@ permissions:
 jobs:
   zkouska:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tools/zkouska-kupi.js
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - run: node tools/zkouska-pdf.js

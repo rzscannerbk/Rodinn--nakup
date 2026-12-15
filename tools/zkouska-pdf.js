@@ -85,17 +85,27 @@ const kolem = (h, n = 2) => { const t = cisti(h).replace(/<(style|svg)\b[\s\S]*?
 const krok = async (n, f) => { console.log(`\n=== ${n} ===`); try { await f(); } catch (e) { console.log(`  CHYBA ${e.message} ${e.cause ? e.cause.code || e.cause.message : ''}`); } };
 const ukaz = (h, re, n, d = 1500) => { const t = cisti(h).replace(/\s+/g, ' '); const m = [...t.matchAll(re)]; console.log(`  výskytů ${re}: ${m.length}`); if (m[n]) console.log(t.slice(Math.max(0, m[n].index - d / 2), m[n].index + d)); };
 (async () => {
-  for (const w of ['current', 'next']) await krok('Kaufland nabídka ' + w, async () => {
-    const h = await (await get(`https://prodejny.kaufland.cz/nabidka/prehled.html?kloffer-week=${w}`)).text(), t = cisti(h).replace(/&quot;/g, '"');
-    console.log(`  ${h.length} znaků; platnost: ${[...new Set(t.match(/\d{1,2}\. ?\d{1,2}\.(?: ?2026)? ?[–-] ?\d{1,2}\. ?\d{1,2}\.(?: ?2026)?|"date(?:From|To)":"[^"]+"/g) || [])].slice(0, 12).join(' | ')}`);
-    ukaz(t, /"price"|formattedPrice|k-price-tag__price/g, 3);
+  await krok('Kaufland počty', async () => {
+    const t = cisti(await (await get('https://prodejny.kaufland.cz/nabidka/prehled.html?kloffer-week=next')).text()).replace(/&quot;/g, '"');
+    const m = new Map(); for (const x of t.matchAll(/"offerId":"([^"]+)","dateFrom":"([^"]+)","dateTo":"([^"]+)","title":"([^"]*)"/g)) m.set(x[1], x);
+    const z = '2026-12-16', p = [...m.values()].filter(x => x[2] <= z && x[3] >= z); console.log(`  nabídek celkem ${m.size}, platí ${z}: ${p.length}; např. ${p.slice(0, 12).map(x => x[4]).join(', ')}`);
+    console.log('  s kartou: ' + (t.match(/"loyalty[^}]{0,200}/g) || []).filter(x => !/Discount":0/.test(x)).slice(0, 2).join(' || '));
   });
-  await krok('Penny web', async () => { const h = await (await get(START.Penny[0])).text(); ukaz(h.replace(/<link[^>]*>/g, ''), /Kč/g, 6, 1800); console.log('  odkazy: ' + odkazy(h, START.Penny[0]).filter(x => /nabidk/.test(x)).slice(0, 30).join(' ')); });
-  await krok('Lidl', async () => {
-    const r = await get(START.Lidl[0]), h = await r.text(), L = odkazy(h, r.url);
-    console.log(`  HTTP ${r.status}, ${h.length} znaků, ${(h.match(/Just a moment|captcha/i) || ['bez ochrany'])[0]}\n  ` + L.filter(x => /letak|leaflet|\.pdf/.test(x)).slice(0, 25).join('\n  '));
-    const l = L.find(x => /\/l\/cs\/letak/.test(x)); if (!l) return;
-    const g = await (await get(l)).text(), P = odkazy(g, l).filter(jePdf); console.log(`  ↳ ${l}: ${g.length} znaků, PDF: ${P.slice(0, 5).join(' ')}`);
-    if (P[0]) await pdfInfo(P[0], 'lidl');
+  await krok('Lidl data letáku', async () => {
+    const h = await (await get(START.Lidl[0])).text(), ids = [...new Set([...cisti(h).matchAll(/\/l\/cs\/letak\/([\w-]+)/g)].map(m => m[1]))]; console.log('  letáky: ' + ids.join(', '));
+    for (const id of ids.slice(0, 2)) {
+      const r = await get(`https://endpoints.leaflets.schwarz/v4/flyer?flyer_identifier=${id}&region_id=0&region_code=0`), t = await r.text();
+      let f; try { f = JSON.parse(t).flyer; } catch (e) { console.log('  není JSON: ' + t.slice(0, 300)); continue; }
+      const pr = Object.values(f.products || {});
+      console.log(`  ${id}: klíče ${Object.keys(f).join(',')}\n  ${f.offerStartDate}–${f.offerEndDate}, stran ${(f.pages || []).length}, produktů ${pr.length}, pdf ${f.pdfUrl}\n  ${JSON.stringify(pr.slice(0, 2)).slice(0, 900)}`);
+      const pdf = f.hiResPdfUrl || f.pdfUrl; if (pdf) await pdfInfo(pdf, id);
+    }
+  });
+  await krok('Albert', async () => {
+    const h = await (await get('https://letaky.albert.cz/51hm_akcni_letak/')).text(), t = cisti(h);
+    console.log(`  ${h.length} znaků; json: ${[...new Set(t.match(/https?:[^"'\s]+\.json[^"'\s]*/g) || [])].slice(0, 5).join(' ')}; hotspotů ${(t.match(/hotspot/gi) || []).length}`);
+    const L = odkazy(await (await get(START.Albert[0])).text(), START.Albert[0]).filter(x => jePdf(x) && /51[HS]M_akcni_letak/i.test(x)); console.log('  ' + L.length + ' PDF od 16. 12.');
+    if (!L[0]) return; const f = path.join(os.tmpdir(), 'albert.pdf'); fs.writeFileSync(f, Buffer.from(await (await get(L[0])).arrayBuffer()));
+    const x = execFileSync('pdftotext', ['-f', '4', '-l', '4', '-layout', f, '-'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString(); console.log(x.replace(/ {4,}/g, '    ').replace(/\n\s*\n+/g, '\n').slice(0, 2500));
   });
 })();

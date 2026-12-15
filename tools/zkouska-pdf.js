@@ -83,14 +83,19 @@ async function pdfInfo(u, jmeno) {
 }
 const kolem = (h, n = 2) => { const t = cisti(h).replace(/<(style|svg)\b[\s\S]*?<\/\1>/g, '').replace(/\s+/g, ' '); let i = 0; for (let j = 0; j < n; j++) { i = t.slice(i).search(/Madeta|[Mm]áslo|[Mm]andarink/) + i + (j ? 0 : 0); if (j < n - 1) i += 3000; } return t.slice(Math.max(0, i - 700), i + 1300); };
 const krok = async (n, f) => { console.log(`\n=== ${n} ===`); try { await f(); } catch (e) { console.log(`  CHYBA ${e.message} ${e.cause ? e.cause.code || e.cause.message : ''}`); } };
+const ukaz = (h, re, n, d = 1500) => { const t = cisti(h).replace(/\s+/g, ' '); const m = [...t.matchAll(re)]; console.log(`  výskytů ${re}: ${m.length}`); if (m[n]) console.log(t.slice(Math.max(0, m[n].index - d / 2), m[n].index + d)); };
 (async () => {
-  await krok('Kaufland PDF', async () => {
-    const h = await (await get(START.Kaufland[0])).text(), L = odkazy(h, START.Kaufland[0]).filter(jePdf); console.log('  ' + L.map(x => x.split('/').pop()).join(', '));
-    await pdfInfo(L.find(x => /16-12-2026/.test(x)) || L[0], 'kaufland');
+  for (const w of ['current', 'next']) await krok('Kaufland nabídka ' + w, async () => {
+    const h = await (await get(`https://prodejny.kaufland.cz/nabidka/prehled.html?kloffer-week=${w}`)).text(), t = cisti(h).replace(/&quot;/g, '"');
+    console.log(`  ${h.length} znaků; platnost: ${[...new Set(t.match(/\d{1,2}\. ?\d{1,2}\.(?: ?2026)? ?[–-] ?\d{1,2}\. ?\d{1,2}\.(?: ?2026)?|"date(?:From|To)":"[^"]+"/g) || [])].slice(0, 12).join(' | ')}`);
+    ukaz(t, /"price"|formattedPrice|k-price-tag__price/g, 3);
   });
-  await krok('Kaufland nabídka na webu', async () => { const h = await (await get('https://prodejny.kaufland.cz/nabidka.html')).text(); console.log(`  ${h.length} znaků, „Kč“ ${(h.match(/Kč/g) || []).length}×, "price" ${(h.match(/price/gi) || []).length}×\n` + kolem(h)); });
-  await krok('Penny nabídka na webu', async () => { const h = await (await get(START.Penny[0])).text(); console.log(`  ${h.length} znaků, „Kč“ ${(h.match(/Kč/g) || []).length}×, "price" ${(h.match(/price/gi) || []).length}×\n` + kolem(h)); });
-  await krok('Penny leták', async () => { const h = cisti(await (await get('https://files.rewe.co.at/PennyIntLeaflet/CZ/16_12_2026_vc')).text()); console.log('  pdf/json/xml: ' + [...new Set(h.match(/[\w./:%-]+\.(pdf|json|xml)\b/gi) || [])].slice(0, 20).join(' ') + '\n' + h.replace(/\s+/g, ' ').slice(0, 1500)); });
-  await krok('Lidl', async () => { const r = await get(START.Lidl[0]); const h = await r.text(); console.log(`  ${h.length} znaků; ` + odkazy(h, r.url).filter(x => jeLetak(x) || jePdf(x)).slice(0, 10).join(' ')); });
-  await krok('COOP', async () => { const h = await (await get(START.COOP[0])).text(); console.log(h.replace(/\s+/g, ' ').slice(0, 1800)); const g = await (await get('https://www.coop.cz/')).text(); console.log(odkazy(g, 'https://www.coop.cz/').slice(0, 40).join(' ')); });
+  await krok('Penny web', async () => { const h = await (await get(START.Penny[0])).text(); ukaz(h.replace(/<link[^>]*>/g, ''), /Kč/g, 6, 1800); console.log('  odkazy: ' + odkazy(h, START.Penny[0]).filter(x => /nabidk/.test(x)).slice(0, 30).join(' ')); });
+  await krok('Lidl', async () => {
+    const r = await get(START.Lidl[0]), h = await r.text(), L = odkazy(h, r.url);
+    console.log(`  HTTP ${r.status}, ${h.length} znaků, ${(h.match(/Just a moment|captcha/i) || ['bez ochrany'])[0]}\n  ` + L.filter(x => /letak|leaflet|\.pdf/.test(x)).slice(0, 25).join('\n  '));
+    const l = L.find(x => /\/l\/cs\/letak/.test(x)); if (!l) return;
+    const g = await (await get(l)).text(), P = odkazy(g, l).filter(jePdf); console.log(`  ↳ ${l}: ${g.length} znaků, PDF: ${P.slice(0, 5).join(' ')}`);
+    if (P[0]) await pdfInfo(P[0], 'lidl');
+  });
 })();

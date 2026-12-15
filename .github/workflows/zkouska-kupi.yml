@@ -1,0 +1,18 @@
+name: Zkouška stahování z kupi.cz
+# Běží jen z větve zkouska-kupi nebo ručně. Nic nezapisuje ani nenasazuje.
+on:
+  push:
+    branches: [zkouska-kupi]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zkouska:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/zkouska-kupi.js

@@ -1,9 +1,14 @@
-name: Zkouška stahování letáků
-# Běží jen z větve zkouska-kupi nebo ručně. Nic nezapisuje ani nenasazuje.
+name: Letáky obchodů (zkouška)
+# Stáhne letáky Kaufland, Lidl, Albert, Billa a sestaví zkušební ceny.json a letaky.json.
+# Ostré soubory nemění a nic nenasazuje; výsledek je ke stažení u běhu (Artifacts → zkusebni-ceny).
 on:
   push:
     branches: [zkouska-kupi]
   workflow_dispatch:
+    inputs:
+      den:
+        description: Den, pro který se ceny počítají (RRRR-MM-DD, prázdné = zítra)
+        required: false
 permissions:
   contents: read
 jobs:
@@ -16,7 +21,21 @@ jobs:
         with:
           node-version: 20
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
-      - run: node --max-http-header-size=131072 tools/letaky-stahni.js letaky-data
-      - run: node tools/letaky-porovnej.js letaky-data 2026-12-16
-      - run: node tools/ceny.js hledane > hledane.txt || true
-      - run: VYPIS=1 node tools/letaky-sestav.js letaky-data 2026-12-16 vystup hledane.txt
+      - name: Stáhnout letáky
+        run: node --max-http-header-size=131072 tools/letaky-stahni.js letaky-data
+      - name: Porovnat s posledními daty z kupi.cz
+        run: node tools/letaky-porovnej.js letaky-data "$(node -p 'require("./letaky.json").den')"
+      - name: Seznam zboží rodin
+        run: node tools/ceny.js hledane > hledane.txt || true
+      - name: Sestavit zkušební ceny
+        env:
+          VYPIS: 1
+          DEN: ${{ inputs.den }}
+        run: node tools/letaky-sestav.js letaky-data "$DEN" vystup hledane.txt
+      - name: Zkontrolovat stejně jako ostrá data
+        run: cp vystup/*.json . && node tools/ceny.js kontrola
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zkusebni-ceny
+          path: vystup
+          retention-days: 14

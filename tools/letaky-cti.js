@@ -127,4 +127,4 @@ function nacti(D, ref) {
   for (const o of out) { const k = kategorie(o.n), kf = o.kk && KAUF[o.kk.slice(0, 3)]; o.k = o.s === 'Kaufland' ? (o.kk && !kf ? (/^(0000|CZ|default)/.test(o.kk) ? k : null) : k || kf) : k; if (o.k === undefined) o.bezKat = true; }
   return { O: out, L };
 }
-module.exports = { nacti, norm, kategorie, kc, cislo, udaje, baleni };
+module.exports = { _radky: radky, nacti, norm, kategorie, kc, cislo, udaje, baleni };

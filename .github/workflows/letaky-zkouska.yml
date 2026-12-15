@@ -1,0 +1,50 @@
+name: Letáky obchodů (zkouška)
+# Stáhne letáky Kaufland, Lidl, Albert, Billa, sestaví zkušební ceny.json a letaky.json a porovná je s kupi.cz.
+# Ostré soubory nemění a nic nenasazuje; výsledek je ke stažení u běhu (Artifacts → zkusebni-ceny).
+on:
+  schedule:
+    - cron: '43 21 * * *' # 22:43 zimního, 23:43 letního času
+  workflow_dispatch:
+    inputs:
+      den:
+        description: Den, pro který se ceny počítají (RRRR-MM-DD, prázdné = den z letaky.json, jinak zítra)
+        required: false
+permissions:
+  contents: read
+jobs:
+  zkouska:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Určit den
+        env:
+          VSTUP: ${{ inputs.den }}
+        run: |
+          DNES=$(TZ=Europe/Prague date +%F); DEN=$(node -p 'require("./letaky.json").den')
+          if [[ "$VSTUP" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then DEN="$VSTUP"; elif [[ "$DEN" < "$DNES" ]]; then DEN=$(TZ=Europe/Prague date -d tomorrow +%F); fi
+          echo "DEN=$DEN" >> "$GITHUB_ENV"; echo "Den: $DEN"
+      - name: Stáhnout letáky
+        run: node --max-http-header-size=131072 tools/letaky-stahni.js letaky-data
+      - name: Seznam zboží rodin
+        run: node tools/ceny.js hledane > hledane.txt || true
+      - name: Porovnat s kupi.cz
+        run: |
+          mkdir -p vystup; node tools/letaky-porovnej.js letaky-data "$DEN" | tee vystup/porovnani.txt
+          { echo "### Letáky na $DEN"; grep -E '===|kupi [0-9]' vystup/porovnani.txt | sed 's/^D| /- /'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Sestavit zkušební ceny
+        env:
+          VYPIS: 1
+        run: node tools/letaky-sestav.js letaky-data "$DEN" vystup hledane.txt
+      - name: Zkontrolovat stejně jako ostrá data
+        run: cp vystup/ceny.json vystup/letaky.json . && node tools/ceny.js kontrola
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zkusebni-ceny
+          path: vystup
+          retention-days: 14

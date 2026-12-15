@@ -70,7 +70,8 @@ function ceny(s, R) {
     else { if (r.h >= 22 && (m = r.t.match(/^(\d{1,4}) (\d0)$/))) add(r, +m[1] + +m[2] / 100); else if (r.h >= 22 && (m = r.t.match(/^(\d{1,4}) ?, ?[-–]$/))) add(r, +m[1]);
       else if (r.h >= 28 && /^\d{1,4}$/.test(r.t)) { const d = R.find(q => q !== r && /^\d0$/.test(q.t) && q.h < r.h * .85 && Math.abs(q.x0 - r.x1) < r.h * .25 && q.y0 < r.y0 + r.h * .5 && q.y1 > r.y0); if (d) { add({ ...r, x1: d.x1 }, +r.t + d.t / 100); uz.add(r); uz.add(d); } } } }
   // vedlejší (menší) cena těsně u hlavní = cena bez aplikace, vynechat
-  return { P: P.filter(a => !P.some(b => b !== a && b.h > a.h * 1.5 && mezera(a, b) < b.h * .45 && a.v > b.v)), uz };
+  const vedl = new Set(); for (const b of P) for (const a of P) if (a !== b && b.h > a.h * 1.5 && a.v > b.v && a.v < b.v * 3 && (s === 'Lidl' ? Math.abs(a.x0 - b.x0) < 20 && a.y0 < b.y0 && mezera(a, b) < b.h * .75 : mezera(a, b) < b.h * .45)) { vedl.add(a); if (s !== 'Billa') b.app = true; }
+  return { P: P.filter(a => !vedl.has(a)), uz };
 }
 
 function shluky(s, R, uz) {
@@ -104,7 +105,7 @@ function strana(s, html, plat, ref) {
   for (const c of C) { c.u = udaje(c.d); if (!c.u.vel.length) c.u.vel = udaje(c.n).vel; }
   const LIM = { Lidl: 190, Billa: 62, Albert: 78 }[s], dvoj = [];
   for (const c of C) for (const p of P) {
-    let d = mezera(c, p); if (s === 'Lidl') { if (Math.abs(p.x0 - c.x0) > 14 || p.y0 < c.y0) continue; d = Math.max(0, p.y0 - c.y1); } if (d > LIM) continue;
+    let d = mezera(c, p); if (s === 'Lidl') { if (Math.abs(p.x0 - c.x0) > 14 || p.y0 < c.y0) continue; d = Math.max(0, p.y0 - c.y1); } if (d > LIM || s === 'Billa' && p.y1 < c.y0 + 3) continue;
     let ok = null, app = false, vel = null, celk = null;
     if (c.u.jc.length) { ok = false; for (const j of c.u.jc) for (const v of c.u.vel.concat({ b: j.b, q: 1 })) if (v.b === j.b) { const x = j.v * v.q; const tol = .03 + v.q * Math.max(.06, j.v * .0006); if (Math.abs(x - p.v) <= tol && (!ok || v.q !== 1)) { ok = true; app = !!j.app; vel = v; celk = null; } else if (!ok && v.n > 1 && Math.abs(x / v.n - p.v) <= tol / v.n + .02) { ok = true; app = !!j.app; vel = v; celk = Math.round(p.v * v.n * 10) / 10; } } }
     if (ok === false) continue;
@@ -120,10 +121,10 @@ function strana(s, html, plat, ref) {
     if (od1) pl = od1.vikend ? [null, null] : od1.do ? [pl[0], od1.z] : [od1.z, pl[1]];
     const doK = (c.d + ' ' + R.filter(r => /platí do/i.test(r.t) && r.x0 > c.x0 - 12 && r.x0 < c.x0 + 60 && r.y1 <= c.y1 + 2 && c.y0 - r.y1 < 45).map(r => r.t).join(' ')).match(/platí do (\d{1,2})\. ?(\d{1,2})\./i);
     if (doK) pl = [pl && pl[0], datum(doK[1], doK[2], ref)];
-    const jineJiste = !z.ok && dvoj.some(q => q.p === p && q.c !== c && q.d < z.d + 10 && !maCenu.has(q.c));
+    const jineJiste = !z.ok && dvoj.some(q => q.p === p && q.c !== c && (q.d < z.d - 3 || q.d < z.d + 10 && !maCenu.has(q.c)));
     const n = c.n.replace(/\s+/g, ' ').replace(/[,\s]+$/, '').replace(/[¹²³*]+$/, '');
     out.push({ s, n: hezky(n), v: z.celk || p.v, m: baleni(z.vel) || (/cena za (\d*) ?(kg|100 g)|volný|volná/i.test(c.d) && /1 kg/.test(c.d) ? '1 kg' : undefined), od: pl && pl[0], do: pl && pl[1], jiste: z.ok, sporne: jineJiste,
-      app: z.app || s === 'Lidl' && R.some(r => /s lidl plus/i.test(r.t) && Math.abs(r.x0 - c.x0) < 25 && r.y0 > c.y0 && r.y0 < p.y1) || s === 'Billa' && /s klubem/i.test(okoli) && !z.ok,
+      app: z.app || !!p.app || s === 'Lidl' && R.some(r => /s lidl plus/i.test(r.t) && Math.abs(r.x0 - c.x0) < 25 && r.y0 > c.y0 && r.y0 < p.y1) || s === 'Billa' && /s klubem/i.test(okoli) && !z.ok,
       mnozstvi: /při koupi|při nákupu|od \d+ ?ks|\d+ ?\+ ?\d+ zdarma/i.test(R.filter(r => mezera(r, p) < p.h * .6 && r.y1 > p.y0).map(r => r.t).join(' ') + ' ' + c.d) }); }
   return { out, nezarazeno: P.length - uP.size, cen: P.length, nadp };
 }

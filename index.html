@@ -155,6 +155,11 @@ input.kp{outline:0;border:2px solid var(--g);background:#fff;color:var(--t);widt
 .sg:first-child{border-top:0;background:var(--gx)}
 .sg span{font-size:15px}
 .sg small{font-size:12px;color:var(--m);white-space:nowrap}
+.chr{padding:8px 0 6px 12px}.chr+.chr{border-top:1px solid #E6E9E6}.chr>small{display:block;font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.chs{display:flex;gap:6px;overflow-x:auto;padding-right:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.chs::-webkit-scrollbar{display:none}
+.sg.chip,.sg.chip:first-child{width:auto;flex:none;min-height:36px;border:1px solid #C9D0CB;border-radius:18px;background:#fff;padding:0 12px;gap:6px;white-space:nowrap}
+.sg.chip span{font-size:14px}.sg.chip .st{font-size:11px}
+.sg small.lt{color:var(--g);font-weight:600}
 #addRow{display:flex;gap:10px;align-items:center}
 #addRow label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:50px;background:#fff;border:2px solid var(--g);border-radius:25px;padding:0 16px}
 #addRow label svg{width:18px;height:18px;color:var(--m);flex:none}
@@ -497,8 +502,9 @@ textarea.inp{height:auto;padding:12px 14px;resize:none;line-height:1.4}
 
 <script type="module">
 // ==== verze a novinky ====
-const VER='1.24';
+const VER='1.25';
 const CHANGELOG=[
+ ['1.25','prosinec 2026',['Po klepnutí do prázdného pole se nabídnou čipy: co kupujete a je teď v akci, a co kupujete často','Při psaní se nabízí i konkrétní zboží z letáků s obchodem a cenou']],
  ['1.24','prosinec 2026',['Účtenka: zkratky obchodů (chips = brambůrky, Cockt. = dresing, Velvet = utěrky, slun.ol. = olej…)','U zboží „na účtence navíc“ jde vybrat, ke které položce patří – aplikace si to zapamatuje pro příště']],
  ['1.23','prosinec 2026',['Čtení PDF účtenky: Součet, Částka, Daň a datum už se neberou jako zboží; velká úspora se neodečítá od položky','Klepnutím na PDF jde ceny načíst znovu (staré řádky z účtenky se nahradí)','Řádek „·účtenka“ odebereš smazáním ceny; ceny na účtence vždy se dvěma desetinnými místy','Z účtenky se převezme i množství (Bernard 20 ks, Gouda 0,313 kg) a vrácené lahve jsou samostatné řádky']],
  ['1.22','prosinec 2026',['Účtenky: přidání fotky nebo PDF účtenky (fotka se zmenší a uloží, klepnutím se zvětší)','Z PDF účtenky (Lidl Plus, Kaufland, Albert…) se ceny načtou a spárují s položkami; co bylo na účtence navíc, jde přidat','Ceny na účtence jdou doplnit nebo opravit klepnutím']],
@@ -742,7 +748,7 @@ const itemHtml=it=>{const o=it.ok?null:best(it.n);const sub=[o?offTxt(o):'',it.p
  const K=SW_MODE==='karty';
  return`<div class="swr ${it.ok?'done':''}" data-id="${it.id}" data-s="${slug(it.n)}"><div class="bg bgK"><i>${it.ok?IC_BACK:IC_CART}</i><span>${it.ok?'zpět do seznamu':'do košíku'}</span></div><div class="bg bgD"><span>smazat</span><i>${IC_BIN}</i></div>
  <div class="it ${it.ok?'ok':''} ${jeNove(it)?'nw':''}">${K?'':`<span class="chv">${IC_CHV}</span>`}<button class="nm" data-det aria-label="${esc(it.n)}: detail, tažením doprava ${it.ok?'vrátit':'koupeno'}, doleva smazat"><div>${esc(it.n)}</div>${sub?`<small>${sub}</small>`:''}</button>${cizi(it)&&autor(it)?mav(autor(it)):''}<b class="q">${esc(qTxt(it))}</b>${K?`<span class="chv r">${IC_CHV}</span>`:''}</div></div>`};
-function render(){
+function render(){if(!$('q').value.trim()&&document.activeElement===$('q'))renderChips();
  if(!U||!RID)return;
  if(SWP&&SWP.on){PENDING=true;return}
  const r=ROD||{};const jm=r.jmena||{};const cl=(r.clenove||[]).slice(0,3);
@@ -1024,10 +1030,28 @@ function suggest(t){const p=parse(t),x1=norm(t),x2=norm(p.n);if(!x1)return[];con
  return out.sort((a,b)=>b.sc-a.sc||a.n.localeCompare(b.n,'cs')).slice(0,4)}
 const hl=(n,x)=>{const i=norm(n).indexOf(x);return i<0?esc(n):esc(n.slice(0,i))+'<b>'+esc(n.slice(i,i+x.length))+'</b>'+esc(n.slice(i+x.length))};
 let SUG=[];
-function renderSug(){const t=$('q').value;SUG=t.trim()?suggest(t):[];const x=norm(parse(t).n);
- $('sug').innerHTML=SUG.map((c,i)=>{const o=best(c.n),ex=POL.find(p=>!p.ok&&slug(p.n)===slug(c.n));
+// návrhy v prázdném poli: často kupované a jejich akce (bez toho, co už je na seznamu)
+function renderChips(){const naSez=new Set(POL.filter(p=>!p.ok).map(p=>slug(p.n)));
+ const C=Object.values(casto()).filter(c=>c&&c.n&&!naSez.has(slug(c.n))).sort((a,b)=>(b.c||0)-(a.c||0)||a.n.localeCompare(b.n,'cs'));
+ const ak=C.filter(c=>best(c.n)).slice(0,8),ost=C.filter(c=>!ak.includes(c)).slice(0,10);SUG=[];
+ const chip=c=>{const i=SUG.push({n:c.n,q:c.q??1,u:c.u||'ks',k:c.k,full:true})-1,o=best(c.n);
+  return`<button type="button" class="sg chip" data-i="${i}"><span>${esc(c.n)}</span>${o?stTag(o.s).replace('</span>',' '+esc(o.c)+'</span>'):''}</button>`};
+ let h='';if(ak.length)h+=`<div class="chr"><small>Teď v akci z toho, co kupujete</small><div class="chs">${ak.map(chip).join('')}</div></div>`;
+ if(ost.length)h+=`<div class="chr"><small>Často kupujete</small><div class="chs">${ost.map(chip).join('')}</div></div>`;
+ $('sug').innerHTML=h}
+// zboží z letáků k napsanému textu (platné dnes, v zapnutých obchodech)
+function sugLetaky(x,maxN){if(!LETAKY||!LETAKY.a||x.length<3)return[];const d=cenyDen(),on=((ROD&&ROD.obchody)||OBCHODY.map(o=>o[0])).filter(s=>OB[s]),out=[],seen=new Set();
+ for(const[st,L]of Object.entries(LETAKY.a)){if(!on.includes(st))continue;for(const o of L||[]){if(!o||!o.n||(o.do&&o.do<d)||(o.od&&o.od>d))continue;
+  const nn=norm(o.n);if(!(nn.startsWith(x)||nn.split(' ').some(w=>w.startsWith(x))))continue;const k=slug(o.n)+st;if(seen.has(k))continue;seen.add(k);
+  out.push({n:o.n.replace(/\s+/g,' ').trim(),q:1,u:'ks',k:o.k||'',full:true,l:{...o,s:st},sc:nn.startsWith(x)?2:1})}}
+ return out.sort((a,b)=>b.sc-a.sc||((unitPrice(a.l)||{}).v??1e9)-((unitPrice(b.l)||{}).v??1e9)).slice(0,maxN)}
+function renderSug(){const t=$('q').value;
+ if(!t.trim()){if(document.activeElement===$('q'))renderChips();else{SUG=[];$('sug').innerHTML=''}return}
+ SUG=suggest(t);const zn=new Set(SUG.map(c=>slug(c.n)));SUG.push(...sugLetaky(norm(parse(t).n),SUG.length>=4?2:3).filter(c=>!zn.has(slug(c.n))));const x=norm(parse(t).n);
+ $('sug').innerHTML=SUG.map((c,i)=>{if(c.l)return`<button type="button" class="sg" data-i="${i}"><span>${hl(c.n,x)}</span>${stTag(c.l.s).replace('</span>',' '+esc(c.l.c)+'</span>')}</button>`;const o=best(c.n),ex=POL.find(p=>!p.ok&&slug(p.n)===slug(c.n));
   return`<button type="button" class="sg" data-i="${i}"><span>${hl(c.n,c.x)}</span>${ex?`<small>už v seznamu · ${esc(qTxt(ex))}</small>`:o?stTag(o.s).replace('</span>',' '+esc(o.c)+'</span>'):c.c?'<small>často</small>':''}</button>`}).join('')}
 $('q').oninput=()=>{if(QB&&$('q').value)hideQB();renderSug()};
+$('q').addEventListener('focus',renderSug);$('q').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('q')&&!$('q').value.trim()){SUG=[];$('sug').innerHTML=''}},200));
 $('sug').onpointerdown=e=>e.preventDefault(); // klávesnice zůstane otevřená
 ['pointerdown','mousedown','touchstart'].forEach(t=>$('addB').addEventListener(t,e=>{if(document.activeElement===$('q'))e.preventDefault()},{passive:false}));
 $('addB').addEventListener('touchend',e=>{if(document.activeElement===$('q')){e.preventDefault();$('addRow').requestSubmit()}},{passive:false});

@@ -1,6 +1,6 @@
 {
- "u": "2026-12-27T22:40:00+01:00",
- "den": "2026-12-28",
+ "u": "2026-12-28T22:40:00+01:00",
+ "den": "2026-12-29",
  "zdroj": "kupi.cz",
  "p": {
   "alasky": [
@@ -166,36 +166,6 @@
    }
   ],
   "hladka-mouka": [
-   {
-    "s": "Kaufland",
-    "c": "10,90 Kč",
-    "m": "1 kg",
-    "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   }
-  ],
-  "mouka-hladka": [
-   {
-    "s": "Kaufland",
-    "c": "10,90 Kč",
-    "m": "1 kg",
-    "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   }
-  ],
-  "mouka-hruba": [
-   {
-    "s": "Kaufland",
-    "c": "10,90 Kč",
-    "m": "1 kg",
-    "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   }
-  ],
-  "mouka-polohruba": [
    {
     "s": "Kaufland",
     "c": "10,90 Kč",
@@ -416,6 +386,36 @@
     "do": "2027-01-05"
    }
   ],
+  "mouka-hladka": [
+   {
+    "s": "Kaufland",
+    "c": "10,90 Kč",
+    "m": "1 kg",
+    "n": "Mouka K-Jarmark (různé druhy)",
+    "od": "2026-12-28",
+    "do": "2027-01-05"
+   }
+  ],
+  "mouka-hruba": [
+   {
+    "s": "Kaufland",
+    "c": "10,90 Kč",
+    "m": "1 kg",
+    "n": "Mouka K-Jarmark (různé druhy)",
+    "od": "2026-12-28",
+    "do": "2027-01-05"
+   }
+  ],
+  "mouka-polohruba": [
+   {
+    "s": "Kaufland",
+    "c": "10,90 Kč",
+    "m": "1 kg",
+    "n": "Mouka K-Jarmark (různé druhy)",
+    "od": "2026-12-28",
+    "do": "2027-01-05"
+   }
+  ],
   "okurka-salatova": [
    {
     "s": "Billa",
@@ -462,6 +462,15 @@
     "c": "129,90 Kč",
     "m": "0,5 l",
     "n": "Olivový olej extra panenský Billa",
+    "do": "2026-12-31"
+   }
+  ],
+  "ovesne-vlocky": [
+   {
+    "s": "Billa",
+    "c": "24,90 Kč",
+    "m": "500 g",
+    "n": "Ovesné vločky Emco",
     "do": "2026-12-31"
    }
   ],
@@ -549,38 +558,6 @@
     "do": "2026-12-31"
    }
   ],
-  "tuzemak": [
-   {
-    "s": "Kaufland",
-    "c": "119,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Tradiční (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   },
-   {
-    "s": "Lidl",
-    "c": "109,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Original Tuzemský (s aplikací)",
-    "od": "2026-12-28",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Albert",
-    "c": "99,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Tradiční (s aplikací)",
-    "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "149,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Original Tuzemský",
-    "do": "2026-12-31"
-   }
-  ],
   "sadlo": [
    {
     "s": "Lidl",
@@ -621,6 +598,16 @@
     "m": "100 g",
     "n": "Salám Vysočina (pultový prodej)",
     "do": "2026-12-31"
+   }
+  ],
+  "salko": [
+   {
+    "s": "Kaufland",
+    "c": "26,90 Kč",
+    "m": "150 g",
+    "n": "Mléko kondenzované Jesenka Tatra",
+    "al": "zahuštěné slazené mléko",
+    "do": "2027-01-05"
    }
   ],
   "sardinky": [
@@ -776,6 +763,38 @@
     "c": "34,90 Kč",
     "m": "185 g",
     "n": "Tuňák steak Billa",
+    "do": "2026-12-31"
+   }
+  ],
+  "tuzemak": [
+   {
+    "s": "Kaufland",
+    "c": "119,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Tradiční (různé druhy)",
+    "od": "2026-12-28",
+    "do": "2027-01-05"
+   },
+   {
+    "s": "Lidl",
+    "c": "109,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Original Tuzemský (s aplikací)",
+    "od": "2026-12-28",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Albert",
+    "c": "99,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Tradiční (s aplikací)",
+    "do": "2027-01-03"
+   },
+   {
+    "s": "Billa",
+    "c": "149,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Original Tuzemský",
     "do": "2026-12-31"
    }
   ],

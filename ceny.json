@@ -1,16 +1,15 @@
 {
- "u": "2026-12-28T22:40:00+01:00",
- "den": "2026-12-29",
+ "u": "2026-12-29T22:30:00+01:00",
+ "den": "2026-12-30",
  "zdroj": "kupi.cz",
  "p": {
   "alasky": [
    {
-    "s": "Kaufland",
-    "c": "69,90 Kč",
-    "m": "300 g",
-    "n": "Aljašská treska filé bez kosti mražené Premium Mylord",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
+    "s": "Albert",
+    "c": "74,90 Kč",
+    "m": "400 g",
+    "n": "Aljašská treska filé mražená Albert",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -18,6 +17,13 @@
     "m": "600 g",
     "n": "Alaska Pollock Tenderloin mražená Premium Billa",
     "do": "2026-12-31"
+   },
+   {
+    "s": "Kaufland",
+    "c": "69,90 Kč",
+    "m": "300 g",
+    "n": "Aljašská treska filé bez kosti mražené Premium Mylord",
+    "do": "2027-01-05"
    }
   ],
   "bramburky": [
@@ -26,7 +32,6 @@
     "c": "19,90 Kč",
     "m": "150 g",
     "n": "Chipsy vroubkované K-Classic (různé druhy)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -34,7 +39,6 @@
     "c": "39,90 Kč",
     "m": "300 g",
     "n": "Brambůrky hospodské Snack Day",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -58,7 +62,6 @@
     "c": "19,90 Kč",
     "m": "60 g",
     "n": "Bujón Maggi (různé druhy) (s aplikací)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    }
   ],
@@ -68,7 +71,6 @@
     "c": "19,90 Kč",
     "m": "60 g",
     "n": "Bujón Maggi (různé druhy) (s aplikací)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    }
   ],
@@ -78,7 +80,6 @@
     "c": "19,90 Kč",
     "m": "60 g",
     "n": "Bujón Maggi (různé druhy) (s aplikací)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    }
   ],
@@ -88,8 +89,14 @@
     "c": "109,90 Kč",
     "m": "175 g",
     "n": "Čaj černý Ranní Pickwick",
-    "od": "2026-12-28",
     "do": "2027-01-05"
+   },
+   {
+    "s": "Albert",
+    "c": "119,90 Kč",
+    "m": "175 g",
+    "n": "Čaj černý Ranní Pickwick",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -100,6 +107,13 @@
    }
   ],
   "cherry-rajcata": [
+   {
+    "s": "Kaufland",
+    "c": "19,90 Kč",
+    "m": "0,25 kg",
+    "n": "Rajčata cherry Roma",
+    "do": "2027-01-05"
+   },
    {
     "s": "Lidl",
     "c": "39,90 Kč",
@@ -112,7 +126,6 @@
     "c": "89,90 Kč",
     "m": "1 kg",
     "n": "Rajčata cherry Azura",
-    "od": "2026-12-28",
     "do": "2027-01-03"
    },
    {
@@ -124,6 +137,13 @@
    }
   ],
   "cotage": [
+   {
+    "s": "Albert",
+    "c": "26,90 Kč",
+    "m": "150 g",
+    "n": "Sýr Cottage Jihočeský Madeta (různé druhy)",
+    "do": "2027-01-03"
+   },
    {
     "s": "Billa",
     "c": "29,90 Kč",
@@ -143,18 +163,10 @@
   ],
   "gouda": [
    {
-    "s": "Lidl",
-    "c": "69,90 Kč",
-    "m": "500 g",
-    "n": "Sýr Gouda Milbona",
-    "od": "2026-12-28",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
-    "c": "29,90 Kč",
-    "m": "100 g",
-    "n": "Sýr Gouda mladá 48% Albert Excellent",
+    "c": "74,90 Kč",
+    "m": "500 g",
+    "n": "Sýr Gouda 48% Albert",
     "do": "2027-01-03"
    },
    {
@@ -162,6 +174,13 @@
     "c": "16,90 Kč",
     "m": "100 g",
     "n": "Sýr Gouda 48% Sýýýr! (s aplikací)",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Lidl",
+    "c": "69,90 Kč",
+    "m": "500 g",
+    "n": "Sýr Gouda Milbona",
     "do": "2026-12-31"
    }
   ],
@@ -171,7 +190,33 @@
     "c": "10,90 Kč",
     "m": "1 kg",
     "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
+    "do": "2027-01-05"
+   }
+  ],
+  "mouka-hladka": [
+   {
+    "s": "Kaufland",
+    "c": "10,90 Kč",
+    "m": "1 kg",
+    "n": "Mouka K-Jarmark (různé druhy)",
+    "do": "2027-01-05"
+   }
+  ],
+  "mouka-hruba": [
+   {
+    "s": "Kaufland",
+    "c": "10,90 Kč",
+    "m": "1 kg",
+    "n": "Mouka K-Jarmark (různé druhy)",
+    "do": "2027-01-05"
+   }
+  ],
+  "mouka-polohruba": [
+   {
+    "s": "Kaufland",
+    "c": "10,90 Kč",
+    "m": "1 kg",
+    "n": "Mouka K-Jarmark (různé druhy)",
     "do": "2027-01-05"
    }
   ],
@@ -181,7 +226,6 @@
     "c": "19,90 Kč",
     "m": "310 g",
     "n": "Hořčice Avokádo (různé druhy)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    }
   ],
@@ -191,16 +235,21 @@
     "c": "199,90 Kč",
     "m": "1000 g",
     "n": "Mletá káva Standard Jihlavanka",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
     "s": "Lidl",
-    "c": "289,90 Kč",
-    "m": "1000 g",
-    "n": "Zrnková káva Home Barista Espresso Intenso Dallmayr",
-    "od": "2026-12-28",
+    "c": "159,90 Kč",
+    "m": "500 g",
+    "n": "Mletá káva Gold Bellarom",
     "do": "2026-12-31"
+   },
+   {
+    "s": "Albert",
+    "c": "169,00 Kč",
+    "m": "250 g",
+    "n": "Zrnková káva Espresso Lavazza",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -211,6 +260,13 @@
    }
   ],
   "krusovice-10": [
+   {
+    "s": "Albert",
+    "c": "10,90 Kč",
+    "m": "0,5 l",
+    "n": "Pivo světlé výčepní Originál Královská 10° Krušovice",
+    "do": "2027-01-03"
+   },
    {
     "s": "Billa",
     "c": "14,90 Kč",
@@ -225,8 +281,14 @@
     "c": "44,90 Kč",
     "m": "1 ks",
     "n": "Utěrky kuchyňské 2vrstvé Family Big roll Tento",
-    "od": "2026-12-28",
     "do": "2027-01-05"
+   },
+   {
+    "s": "Albert",
+    "c": "59,90 Kč",
+    "m": "1 ks",
+    "n": "Utěrky kuchyňské 2vrstvé XXL Tento",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -249,7 +311,15 @@
     "c": "89,90 Kč",
     "m": "1 kg",
     "n": "Kuřecí prsní řízky",
-    "od": "2026-12-28",
+    "do": "2026-12-31"
+   }
+  ],
+  "liskove-orechy-cele": [
+   {
+    "s": "Billa",
+    "c": "74,90 Kč",
+    "m": "200 g",
+    "n": "Lískové ořechy Nice Bites",
     "do": "2026-12-31"
    }
   ],
@@ -259,7 +329,6 @@
     "c": "59,90 Kč",
     "m": "300 g",
     "n": "Lučina",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -283,7 +352,6 @@
     "c": "34,90 Kč",
     "m": "425 ml",
     "n": "Majonéza poctivá Vitana",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -307,7 +375,6 @@
     "c": "34,90 Kč",
     "m": "1 kg",
     "n": "Mandarinky",
-    "od": "2026-12-28",
     "do": "2027-01-03"
    },
    {
@@ -324,7 +391,6 @@
     "c": "27,90 Kč",
     "m": "250 g",
     "n": "Máslo Opočenské Bohemilk (s aplikací)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -337,12 +403,11 @@
   ],
   "mleko": [
    {
-    "s": "Kaufland",
-    "c": "19,90 Kč",
+    "s": "Albert",
+    "c": "24,90 Kč",
     "m": "1 l",
-    "n": "Mléko farmářské Bohemilk - 3,6% plnotučné (s aplikací)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
+    "n": "Mléko čerstvé Jihočeské Madeta - 1,5% polotučné",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -353,14 +418,6 @@
    }
   ],
   "mleko-trvanlive": [
-   {
-    "s": "Kaufland",
-    "c": "11,90 Kč",
-    "m": "1 l",
-    "n": "Mléko trvanlivé Jihočeské Madeta - 3,5% plnotučné (s aplikací)",
-    "od": "2026-12-28",
-    "do": "2026-12-29"
-   },
    {
     "s": "Albert",
     "c": "9,90 Kč",
@@ -382,41 +439,17 @@
     "c": "59,90 Kč",
     "m": "0,5 kg",
     "n": "Maso mleté vepřové K-Mistři od Fochu z Modletic",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   }
-  ],
-  "mouka-hladka": [
-   {
-    "s": "Kaufland",
-    "c": "10,90 Kč",
-    "m": "1 kg",
-    "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   }
-  ],
-  "mouka-hruba": [
-   {
-    "s": "Kaufland",
-    "c": "10,90 Kč",
-    "m": "1 kg",
-    "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   }
-  ],
-  "mouka-polohruba": [
-   {
-    "s": "Kaufland",
-    "c": "10,90 Kč",
-    "m": "1 kg",
-    "n": "Mouka K-Jarmark (různé druhy)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    }
   ],
   "okurka-salatova": [
+   {
+    "s": "Albert",
+    "c": "18,90 Kč",
+    "m": "1 ks",
+    "n": "Okurka salátová - hadovka",
+    "do": "2027-01-03"
+   },
    {
     "s": "Billa",
     "c": "18,90 Kč",
@@ -447,7 +480,6 @@
     "c": "199,90 Kč",
     "m": "1 l",
     "n": "Olivový olej extra panenský Exclusive Franz Josef Kaiser",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -476,14 +508,6 @@
   ],
   "ovocne-jogurty": [
    {
-    "s": "Kaufland",
-    "c": "6,90 Kč",
-    "m": "150 g",
-    "n": "Ochucený jogurt sametový Mlékárna Kunín (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   },
-   {
     "s": "Albert",
     "c": "9,90 Kč",
     "m": "150 g",
@@ -497,7 +521,6 @@
     "c": "9,90 Kč",
     "m": "220 g",
     "n": "Bageta",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -505,7 +528,6 @@
     "c": "4,90 Kč",
     "m": "125 g",
     "n": "Bageta francouzská",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -529,11 +551,17 @@
     "c": "59,90 Kč",
     "m": "1 kg",
     "n": "Rajčata keříková",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    }
   ],
   "recky-jogurt": [
+   {
+    "s": "Albert",
+    "c": "79,90 Kč",
+    "m": "1000 g",
+    "n": "Bílý jogurt řecký Milko",
+    "do": "2027-01-03"
+   },
    {
     "s": "Billa",
     "c": "69,90 Kč",
@@ -552,10 +580,17 @@
    },
    {
     "s": "Billa",
-    "c": "169,90 Kč",
+    "c": "199,90 Kč",
     "m": "0,5 l",
-    "n": "Rum Professorado (různé druhy)",
+    "n": "Rumy Heffron Panama (různé druhy)",
     "do": "2026-12-31"
+   },
+   {
+    "s": "Kaufland",
+    "c": "299,90 Kč",
+    "m": "0,7 l",
+    "n": "Rumy Heffron Panama (různé druhy)",
+    "do": "2027-01-05"
    }
   ],
   "sadlo": [
@@ -564,7 +599,6 @@
     "c": "34,90 Kč",
     "m": "500 g",
     "n": "Sádlo vepřové Lisa",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -581,7 +615,6 @@
     "c": "96,90 Kč",
     "m": "700 g",
     "n": "Salám Vysočina Maso Příbram",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -589,8 +622,14 @@
     "c": "44,90 Kč",
     "m": "300 g",
     "n": "Salám Vysočina Pikok",
-    "od": "2026-12-28",
     "do": "2026-12-31"
+   },
+   {
+    "s": "Albert",
+    "c": "17,90 Kč",
+    "m": "100 g",
+    "n": "Salám Vysočina Krahulík (pultový prodej)",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -616,7 +655,6 @@
     "c": "19,90 Kč",
     "m": "125 g",
     "n": "Sardinky Giana (různé druhy) (s aplikací)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -632,7 +670,6 @@
     "s": "Kaufland",
     "c": "22,90 Kč",
     "n": "Smetana ke šlehání 33% Bohemilk Opočno (250–500 ml)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -640,8 +677,14 @@
     "c": "32,90 Kč",
     "m": "330 ml",
     "n": "Smetana ke šlehání 33% Bohemilk Opočno",
-    "od": "2026-12-28",
     "do": "2026-12-31"
+   },
+   {
+    "s": "Albert",
+    "c": "29,90 Kč",
+    "m": "250 ml",
+    "n": "Smetana ke šlehání 33% Bohemilk Opočno",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -657,7 +700,6 @@
     "c": "19,90 Kč",
     "m": "100 g",
     "n": "Šunka Baby nejvyšší jakosti Bivoj (pultový prodej)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -665,14 +707,13 @@
     "c": "49,90 Kč",
     "m": "300 g",
     "n": "Šunka výběrová Pikok",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
     "s": "Albert",
-    "c": "17,90 Kč",
+    "c": "16,90 Kč",
     "m": "100 g",
-    "n": "Šunka výběrová vánoční (pultový prodej)",
+    "n": "Šunka vepřová dušená standard Idema",
     "do": "2027-01-03"
    },
    {
@@ -689,7 +730,6 @@
     "c": "34,90 Kč",
     "m": "425 ml",
     "n": "Tatarská omáčka poctivá Vitana",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -713,26 +753,15 @@
     "c": "6,90 Kč",
     "m": "47 g",
     "n": "Oplatky Marilky Marila (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05",
-    "al": "oplatky"
-   },
-   {
-    "s": "Lidl",
-    "c": "7,90 Kč",
-    "m": "50 g",
-    "n": "Oplatky Skautky Tastino (s aplikací)",
-    "od": "2026-12-28",
-    "do": "2026-12-31",
-    "al": "oplatky"
+    "al": "oplatky",
+    "do": "2027-01-05"
    },
    {
     "s": "Albert",
-    "c": "24,90 Kč",
-    "m": "110 g",
-    "n": "Oplatky Knuspino Manner (různé druhy)",
-    "do": "2027-01-03",
-    "al": "oplatky"
+    "c": "7,90 Kč",
+    "m": "33 g",
+    "n": "Tatranky Sereď (různé druhy)",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -742,15 +771,16 @@
     "do": "2026-12-31"
    }
   ],
-  "tunak-v-konzerve": [
+  "tradicni-pomazankove-chocenske-s-aplikaci": [
    {
-    "s": "Kaufland",
-    "c": "29,90 Kč",
-    "m": "195 g",
-    "n": "Tuňák K-Classic (různé druhy)",
-    "od": "2026-12-28",
-    "do": "2027-01-05"
-   },
+    "s": "Albert",
+    "c": "22,90 Kč",
+    "m": "150 g",
+    "n": "Tradiční pomazánkové Choceňské (s aplikací)",
+    "do": "2027-01-03"
+   }
+  ],
+  "tunak-v-konzerve": [
    {
     "s": "Albert",
     "c": "44,90 Kč",
@@ -760,9 +790,16 @@
    },
    {
     "s": "Billa",
-    "c": "34,90 Kč",
-    "m": "185 g",
-    "n": "Tuňák steak Billa",
+    "c": "49,90 Kč",
+    "m": "160 g",
+    "n": "Tuňák steak Exclusive Franz Josef Kaiser",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Lidl",
+    "c": "199,90 Kč",
+    "m": "560 g",
+    "n": "Tuňák v oleji Rio Mare (7× 80 g)",
     "do": "2026-12-31"
    }
   ],
@@ -772,7 +809,6 @@
     "c": "119,90 Kč",
     "m": "0,5 l",
     "n": "Božkov Tradiční (různé druhy)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -780,7 +816,6 @@
     "c": "109,90 Kč",
     "m": "0,5 l",
     "n": "Božkov Original Tuzemský (s aplikací)",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -804,8 +839,14 @@
     "c": "18,90 Kč",
     "m": "250 g",
     "n": "Tvaroh polotučný Tatra (různé druhy) (s aplikací)",
-    "od": "2026-12-28",
     "do": "2027-01-05"
+   },
+   {
+    "s": "Albert",
+    "c": "19,90 Kč",
+    "m": "250 g",
+    "n": "Tvaroh polotučný z Poděbrad Milko",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",
@@ -821,7 +862,6 @@
     "c": "24,90 Kč",
     "m": "10 ks",
     "n": "Vejce z podestýlky M K-Classic (s aplikací)",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -829,7 +869,6 @@
     "c": "39,90 Kč",
     "m": "10 ks",
     "n": "Vejce z podestýlky M",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -846,7 +885,6 @@
     "c": "17,90 Kč",
     "m": "360 g",
     "n": "Veka tuková",
-    "od": "2026-12-28",
     "do": "2027-01-05"
    },
    {
@@ -854,7 +892,6 @@
     "c": "17,90 Kč",
     "m": "360 g",
     "n": "Veka chlebíčková Tastino",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -878,7 +915,6 @@
     "c": "74,90 Kč",
     "m": "1 kg",
     "n": "Vepřová krkovice bez kosti",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    },
    {
@@ -886,7 +922,6 @@
     "c": "74,90 Kč",
     "m": "1 kg",
     "n": "Vepřová krkovice bez kosti (pultový prodej)",
-    "od": "2026-12-28",
     "do": "2026-12-31"
    }
   ],
@@ -905,8 +940,14 @@
     "c": "10,90 Kč",
     "m": "200 g",
     "n": "Zakysaná smetana K-Jarmark 12%",
-    "od": "2026-12-28",
     "do": "2027-01-05"
+   },
+   {
+    "s": "Albert",
+    "c": "19,90 Kč",
+    "m": "200 g",
+    "n": "Smetana zakysaná Olma 16%",
+    "do": "2027-01-03"
    },
    {
     "s": "Billa",

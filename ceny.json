@@ -1,6 +1,6 @@
 {
- "u": "2026-12-29T22:30:00+01:00",
- "den": "2026-12-30",
+ "u": "2026-12-30T22:21:00+01:00",
+ "den": "2026-12-31",
  "zdroj": "kupi.cz",
  "p": {
   "alasky": [
@@ -227,6 +227,20 @@
     "m": "310 g",
     "n": "Hořčice Avokádo (různé druhy)",
     "do": "2027-01-05"
+   },
+   {
+    "s": "Albert",
+    "c": "49,90 Kč",
+    "m": "200 ml",
+    "n": "Hořčice dijonská Maille",
+    "do": "2027-01-03"
+   },
+   {
+    "s": "Billa",
+    "c": "39,90 Kč",
+    "m": "200 g",
+    "n": "Hořčice Whole Grain Mustard Billa Premium",
+    "do": "2026-12-31"
    }
   ],
   "kava": [
@@ -246,9 +260,9 @@
    },
    {
     "s": "Albert",
-    "c": "169,00 Kč",
-    "m": "250 g",
-    "n": "Zrnková káva Espresso Lavazza",
+    "c": "499,00 Kč",
+    "m": "1000 g",
+    "n": "Zrnková káva Caffe Crema Dolce Lavazza",
     "do": "2027-01-03"
    },
    {
@@ -256,6 +270,22 @@
     "c": "99,90 Kč",
     "m": "250 g",
     "n": "Mletá káva Grand Aroma Douwe Egberts",
+    "do": "2026-12-31"
+   }
+  ],
+  "koleno-veprove-s-kosti": [
+   {
+    "s": "Lidl",
+    "c": "69,90 Kč",
+    "m": "1 kg",
+    "n": "Koleno vepřové s kostí",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Billa",
+    "c": "69,90 Kč",
+    "m": "1 kg",
+    "n": "Koleno vepřové",
     "do": "2026-12-31"
    }
   ],
@@ -403,6 +433,13 @@
   ],
   "mleko": [
    {
+    "s": "Kaufland",
+    "c": "19,90 Kč",
+    "m": "1 l",
+    "n": "Mléko farmářské Bohemilk - 3,6% plnotučné (s aplikací)",
+    "do": "2027-01-05"
+   },
+   {
     "s": "Albert",
     "c": "24,90 Kč",
     "m": "1 l",
@@ -458,6 +495,29 @@
     "do": "2026-12-31"
    }
   ],
+  "okurky-znojmia-s-aplikaci": [
+   {
+    "s": "Albert",
+    "c": "27,90 Kč",
+    "m": "520 g",
+    "n": "Okurky Znojmia (s aplikací)",
+    "do": "2027-01-03"
+   },
+   {
+    "s": "Billa",
+    "c": "34,90 Kč",
+    "m": "680 g",
+    "n": "Okurky Znojmia (s aplikací)",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Kaufland",
+    "c": "39,90 Kč",
+    "m": "680 g",
+    "n": "Okurky Znojmia",
+    "do": "2027-01-05"
+   }
+  ],
   "olej": [
    {
     "s": "Albert",
@@ -508,19 +568,33 @@
   ],
   "ovocne-jogurty": [
    {
+    "s": "Kaufland",
+    "c": "6,90 Kč",
+    "m": "150 g",
+    "n": "Ochucený jogurt sametový Mlékárna Kunín (různé druhy)",
+    "do": "2027-01-05"
+   },
+   {
     "s": "Albert",
     "c": "9,90 Kč",
     "m": "150 g",
     "n": "Jogurt smetanový Florian Olma (různé druhy)",
     "do": "2027-01-03"
+   },
+   {
+    "s": "Billa",
+    "c": "17,90 Kč",
+    "m": "200 g",
+    "n": "Jogurt ve skle Srdce Domova (různé druhy)",
+    "do": "2026-12-31"
    }
   ],
   "pecivo": [
    {
     "s": "Kaufland",
-    "c": "9,90 Kč",
-    "m": "220 g",
-    "n": "Bageta",
+    "c": "2,50 Kč",
+    "m": "65 g",
+    "n": "Houska pekařova",
     "do": "2027-01-05"
    },
    {
@@ -580,9 +654,9 @@
    },
    {
     "s": "Billa",
-    "c": "199,90 Kč",
+    "c": "169,90 Kč",
     "m": "0,5 l",
-    "n": "Rumy Heffron Panama (různé druhy)",
+    "n": "Rum Professorado (různé druhy)",
     "do": "2026-12-31"
    },
    {
@@ -591,6 +665,36 @@
     "m": "0,7 l",
     "n": "Rumy Heffron Panama (různé druhy)",
     "do": "2027-01-05"
+   }
+  ],
+  "tuzemak": [
+   {
+    "s": "Kaufland",
+    "c": "119,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Tradiční (různé druhy)",
+    "do": "2027-01-05"
+   },
+   {
+    "s": "Lidl",
+    "c": "109,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Original Tuzemský (s aplikací)",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Albert",
+    "c": "99,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Tradiční (s aplikací)",
+    "do": "2027-01-03"
+   },
+   {
+    "s": "Billa",
+    "c": "149,90 Kč",
+    "m": "0,5 l",
+    "n": "Božkov Original Tuzemský",
+    "do": "2026-12-31"
    }
   ],
   "sadlo": [
@@ -757,17 +861,26 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Albert",
-    "c": "7,90 Kč",
-    "m": "33 g",
-    "n": "Tatranky Sereď (různé druhy)",
-    "do": "2027-01-03"
-   },
-   {
     "s": "Billa",
     "c": "9,90 Kč",
     "m": "47 g",
     "n": "Oplatky Tatranky Opavia (různé druhy)",
+    "do": "2026-12-31"
+   },
+   {
+    "s": "Albert",
+    "c": "9,90 Kč",
+    "m": "30 g",
+    "n": "Oplatky Fidorka Opavia (různé druhy)",
+    "al": "oplatky",
+    "do": "2027-01-03"
+   },
+   {
+    "s": "Lidl",
+    "c": "7,90 Kč",
+    "m": "50 g",
+    "n": "Oplatky Skautky Tastino (s aplikací)",
+    "al": "oplatky",
     "do": "2026-12-31"
    }
   ],
@@ -782,6 +895,20 @@
   ],
   "tunak-v-konzerve": [
    {
+    "s": "Kaufland",
+    "c": "29,90 Kč",
+    "m": "195 g",
+    "n": "Tuňák K-Classic (různé druhy)",
+    "do": "2027-01-05"
+   },
+   {
+    "s": "Billa",
+    "c": "34,90 Kč",
+    "m": "185 g",
+    "n": "Tuňák steak Billa",
+    "do": "2026-12-31"
+   },
+   {
     "s": "Albert",
     "c": "44,90 Kč",
     "m": "170 g",
@@ -789,47 +916,10 @@
     "do": "2027-01-03"
    },
    {
-    "s": "Billa",
-    "c": "49,90 Kč",
-    "m": "160 g",
-    "n": "Tuňák steak Exclusive Franz Josef Kaiser",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Lidl",
     "c": "199,90 Kč",
     "m": "560 g",
-    "n": "Tuňák v oleji Rio Mare (7× 80 g)",
-    "do": "2026-12-31"
-   }
-  ],
-  "tuzemak": [
-   {
-    "s": "Kaufland",
-    "c": "119,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Tradiční (různé druhy)",
-    "do": "2027-01-05"
-   },
-   {
-    "s": "Lidl",
-    "c": "109,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Original Tuzemský (s aplikací)",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Albert",
-    "c": "99,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Tradiční (s aplikací)",
-    "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "149,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Original Tuzemský",
+    "n": "Tuňák v oleji Rio Mare (7x 80 g)",
     "do": "2026-12-31"
    }
   ],

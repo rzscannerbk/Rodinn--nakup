@@ -1,6 +1,6 @@
 {
- "u": "2026-12-30T22:21:00+01:00",
- "den": "2026-12-31",
+ "u": "2026-12-31T22:35:00+01:00",
+ "den": "2027-01-01",
  "zdroj": "kupi.cz",
  "p": {
   "alasky": [
@@ -10,13 +10,6 @@
     "m": "400 g",
     "n": "Aljašská treska filé mražená Albert",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "139,90 Kč",
-    "m": "600 g",
-    "n": "Alaska Pollock Tenderloin mražená Premium Billa",
-    "do": "2026-12-31"
    },
    {
     "s": "Kaufland",
@@ -35,25 +28,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "39,90 Kč",
-    "m": "300 g",
-    "n": "Brambůrky hospodské Snack Day",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "9,90 Kč",
     "m": "60 g",
     "n": "Brambůrky strážnické Petr Hobža (různé druhy)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "39,90 Kč",
-    "m": "230 g",
-    "n": "Chipsy Bohemia Chips",
-    "do": "2026-12-31"
    }
   ],
   "bujon-hovezi": [
@@ -97,13 +76,6 @@
     "m": "175 g",
     "n": "Čaj černý Ranní Pickwick",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "29,90 Kč",
-    "m": "50 g",
-    "n": "Černý čaj Yellow Label Lipton",
-    "do": "2026-12-31"
    }
   ],
   "cherry-rajcata": [
@@ -115,25 +87,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "39,90 Kč",
-    "m": "0,5 kg",
-    "n": "Rajčata cherry mix",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "89,90 Kč",
     "m": "1 kg",
     "n": "Rajčata cherry Azura",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "49,90 Kč",
-    "m": "0,5 kg",
-    "n": "Rajčata cherry oválná",
-    "do": "2026-12-31"
    }
   ],
   "cotage": [
@@ -143,22 +101,6 @@
     "m": "150 g",
     "n": "Sýr Cottage Jihočeský Madeta (různé druhy)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "29,90 Kč",
-    "m": "180 g",
-    "n": "Sýr Cottage Président",
-    "do": "2026-12-31"
-   }
-  ],
-  "dresing": [
-   {
-    "s": "Billa",
-    "c": "99,90 Kč",
-    "m": "250 ml",
-    "n": "Dresink Billa Premium",
-    "do": "2026-12-31"
    }
   ],
   "gouda": [
@@ -168,20 +110,6 @@
     "m": "500 g",
     "n": "Sýr Gouda 48% Albert",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "16,90 Kč",
-    "m": "100 g",
-    "n": "Sýr Gouda 48% Sýýýr! (s aplikací)",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Lidl",
-    "c": "69,90 Kč",
-    "m": "500 g",
-    "n": "Sýr Gouda Milbona",
-    "do": "2026-12-31"
    }
   ],
   "hladka-mouka": [
@@ -234,13 +162,6 @@
     "m": "200 ml",
     "n": "Hořčice dijonská Maille",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "39,90 Kč",
-    "m": "200 g",
-    "n": "Hořčice Whole Grain Mustard Billa Premium",
-    "do": "2026-12-31"
    }
   ],
   "kava": [
@@ -252,41 +173,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "159,90 Kč",
-    "m": "500 g",
-    "n": "Mletá káva Gold Bellarom",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "499,00 Kč",
     "m": "1000 g",
     "n": "Zrnková káva Caffe Crema Dolce Lavazza",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "99,90 Kč",
-    "m": "250 g",
-    "n": "Mletá káva Grand Aroma Douwe Egberts",
-    "do": "2026-12-31"
-   }
-  ],
-  "koleno-veprove-s-kosti": [
-   {
-    "s": "Lidl",
-    "c": "69,90 Kč",
-    "m": "1 kg",
-    "n": "Koleno vepřové s kostí",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Billa",
-    "c": "69,90 Kč",
-    "m": "1 kg",
-    "n": "Koleno vepřové",
-    "do": "2026-12-31"
    }
   ],
   "krusovice-10": [
@@ -296,13 +187,6 @@
     "m": "0,5 l",
     "n": "Pivo světlé výčepní Originál Královská 10° Krušovice",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "14,90 Kč",
-    "m": "0,5 l",
-    "n": "Pivo světlé výčepní Originál Královská 10° Krušovice",
-    "do": "2026-12-31"
    }
   ],
   "kuchynske-uterky": [
@@ -319,61 +203,15 @@
     "m": "1 ks",
     "n": "Utěrky kuchyňské 2vrstvé XXL Tento",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "29,90 Kč",
-    "m": "2 ks",
-    "n": "Kuchyňské utěrky 2vrstvé Gigant Big Soft",
-    "do": "2026-12-31"
-   }
-  ],
-  "kureci-prsa": [
-   {
-    "s": "Billa",
-    "c": "89,90 Kč",
-    "m": "1 kg",
-    "n": "Kuřecí prsní řízky",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Lidl",
-    "c": "89,90 Kč",
-    "m": "1 kg",
-    "n": "Kuřecí prsní řízky",
-    "do": "2026-12-31"
-   }
-  ],
-  "liskove-orechy-cele": [
-   {
-    "s": "Billa",
-    "c": "74,90 Kč",
-    "m": "200 g",
-    "n": "Lískové ořechy Nice Bites",
-    "do": "2026-12-31"
    }
   ],
   "lucina": [
-   {
-    "s": "Lidl",
-    "c": "59,90 Kč",
-    "m": "300 g",
-    "n": "Lučina",
-    "do": "2026-12-31"
-   },
    {
     "s": "Albert",
     "c": "44,90 Kč",
     "m": "180 g",
     "n": "Lučina (různé druhy)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "39,90 Kč",
-    "m": "180 g",
-    "n": "Lučina",
-    "do": "2026-12-31"
    }
   ],
   "majoneza": [
@@ -390,13 +228,6 @@
     "m": "405 ml",
     "n": "Majonéza Hellmann's (různé druhy) (s aplikací)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "44,90 Kč",
-    "m": "405 ml",
-    "n": "Majonéza Hellmann's",
-    "do": "2026-12-31"
    }
   ],
   "mandarinky": [
@@ -406,13 +237,6 @@
     "m": "1 kg",
     "n": "Mandarinky",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "39,90 Kč",
-    "m": "1 kg",
-    "n": "Mandarinky Billa Bonvia",
-    "do": "2026-12-31"
    }
   ],
   "maslo": [
@@ -445,13 +269,6 @@
     "m": "1 l",
     "n": "Mléko čerstvé Jihočeské Madeta - 1,5% polotučné",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "24,90 Kč",
-    "m": "1 l",
-    "n": "Mléko čerstvé Olma - 1,5% polotučné",
-    "do": "2026-12-31"
    }
   ],
   "mleko-trvanlive": [
@@ -461,13 +278,6 @@
     "m": "1 l",
     "n": "Mléko trvanlivé Jihočeské Madeta - 1,5% polotučné (s aplikací)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "9,90 Kč",
-    "m": "1 l",
-    "n": "Mléko trvanlivé Mlékárna Kunín - 1,5% polotučné (s aplikací)",
-    "do": "2026-12-31"
    }
   ],
   "mlete-maso-veprove": [
@@ -486,13 +296,6 @@
     "m": "1 ks",
     "n": "Okurka salátová - hadovka",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "18,90 Kč",
-    "m": "1 ks",
-    "n": "Okurka salátová - hadovka",
-    "do": "2026-12-31"
    }
   ],
   "okurky-znojmia-s-aplikaci": [
@@ -502,13 +305,6 @@
     "m": "520 g",
     "n": "Okurky Znojmia (s aplikací)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "34,90 Kč",
-    "m": "680 g",
-    "n": "Okurky Znojmia (s aplikací)",
-    "do": "2026-12-31"
    },
    {
     "s": "Kaufland",
@@ -525,13 +321,6 @@
     "m": "1 l",
     "n": "Slunečnicový olej Gustona",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "36,90 Kč",
-    "m": "1 l",
-    "n": "Slunečnicový olej Clever",
-    "do": "2026-12-31"
    }
   ],
   "olivovy-olej": [
@@ -548,22 +337,6 @@
     "m": "0,5 l",
     "n": "Olivový olej Monini",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "129,90 Kč",
-    "m": "0,5 l",
-    "n": "Olivový olej extra panenský Billa",
-    "do": "2026-12-31"
-   }
-  ],
-  "ovesne-vlocky": [
-   {
-    "s": "Billa",
-    "c": "24,90 Kč",
-    "m": "500 g",
-    "n": "Ovesné vločky Emco",
-    "do": "2026-12-31"
    }
   ],
   "ovocne-jogurty": [
@@ -580,13 +353,6 @@
     "m": "150 g",
     "n": "Jogurt smetanový Florian Olma (různé druhy)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "17,90 Kč",
-    "m": "200 g",
-    "n": "Jogurt ve skle Srdce Domova (různé druhy)",
-    "do": "2026-12-31"
    }
   ],
   "pecivo": [
@@ -598,25 +364,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "4,90 Kč",
-    "m": "125 g",
-    "n": "Bageta francouzská",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "9,90 Kč",
     "m": "250 g",
     "n": "Bageta",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "9,90 Kč",
-    "m": "220 g",
-    "n": "Bageta francouzská (s aplikací)",
-    "do": "2026-12-31"
    }
   ],
   "rajcata": [
@@ -635,13 +387,6 @@
     "m": "1000 g",
     "n": "Bílý jogurt řecký Milko",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "69,90 Kč",
-    "m": "1000 g",
-    "n": "Bílý jogurt řecký 0% Milko",
-    "do": "2026-12-31"
    }
   ],
   "rum": [
@@ -651,13 +396,6 @@
     "m": "0,5 l",
     "n": "Republica Exclusive Božkov",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "169,90 Kč",
-    "m": "0,5 l",
-    "n": "Rum Professorado (různé druhy)",
-    "do": "2026-12-31"
    },
    {
     "s": "Kaufland",
@@ -676,41 +414,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "109,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Original Tuzemský (s aplikací)",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "99,90 Kč",
     "m": "0,5 l",
     "n": "Božkov Tradiční (s aplikací)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "149,90 Kč",
-    "m": "0,5 l",
-    "n": "Božkov Original Tuzemský",
-    "do": "2026-12-31"
-   }
-  ],
-  "sadlo": [
-   {
-    "s": "Lidl",
-    "c": "34,90 Kč",
-    "m": "500 g",
-    "n": "Sádlo vepřové Lisa",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Billa",
-    "c": "46,90 Kč",
-    "m": "500 g",
-    "n": "Sádlo vepřové Brick",
-    "do": "2026-12-31"
    }
   ],
   "salam-vysocina": [
@@ -722,25 +430,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "44,90 Kč",
-    "m": "300 g",
-    "n": "Salám Vysočina Pikok",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "17,90 Kč",
     "m": "100 g",
     "n": "Salám Vysočina Krahulík (pultový prodej)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "19,90 Kč",
-    "m": "100 g",
-    "n": "Salám Vysočina (pultový prodej)",
-    "do": "2026-12-31"
    }
   ],
   "salko": [
@@ -760,13 +454,6 @@
     "m": "125 g",
     "n": "Sardinky Giana (různé druhy) (s aplikací)",
     "do": "2027-01-05"
-   },
-   {
-    "s": "Billa",
-    "c": "29,90 Kč",
-    "m": "125 g",
-    "n": "Sardinky Jadran Nekton (různé druhy)",
-    "do": "2026-12-31"
    }
   ],
   "smetana-ke-slehani": [
@@ -777,25 +464,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "32,90 Kč",
-    "m": "330 ml",
-    "n": "Smetana ke šlehání 33% Bohemilk Opočno",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "29,90 Kč",
     "m": "250 ml",
     "n": "Smetana ke šlehání 33% Bohemilk Opočno",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "26,90 Kč",
-    "m": "250 ml",
-    "n": "Smetana ke šlehání 33% Bohemilk Opočno",
-    "do": "2026-12-31"
    }
   ],
   "sunka": [
@@ -807,25 +480,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "49,90 Kč",
-    "m": "300 g",
-    "n": "Šunka výběrová Pikok",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "16,90 Kč",
     "m": "100 g",
     "n": "Šunka vepřová dušená standard Idema",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "16,90 Kč",
-    "m": "100 g",
-    "n": "Šunka vepřová (pultový prodej)",
-    "do": "2026-12-31"
    }
   ],
   "tatarka": [
@@ -842,13 +501,6 @@
     "m": "405 ml",
     "n": "Tatarská omáčka Hellmann's (různé druhy) (s aplikací)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "44,90 Kč",
-    "m": "405 ml",
-    "n": "Tatarská omáčka Hellmann's",
-    "do": "2026-12-31"
    }
   ],
   "tatranka": [
@@ -861,27 +513,12 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Billa",
-    "c": "9,90 Kč",
-    "m": "47 g",
-    "n": "Oplatky Tatranky Opavia (různé druhy)",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "9,90 Kč",
     "m": "30 g",
     "n": "Oplatky Fidorka Opavia (různé druhy)",
     "al": "oplatky",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Lidl",
-    "c": "7,90 Kč",
-    "m": "50 g",
-    "n": "Oplatky Skautky Tastino (s aplikací)",
-    "al": "oplatky",
-    "do": "2026-12-31"
    }
   ],
   "tradicni-pomazankove-chocenske-s-aplikaci": [
@@ -902,25 +539,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Billa",
-    "c": "34,90 Kč",
-    "m": "185 g",
-    "n": "Tuňák steak Billa",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "44,90 Kč",
     "m": "170 g",
     "n": "Tuňák steak Exclusive Franz Josef Kaiser (různé druhy)",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Lidl",
-    "c": "199,90 Kč",
-    "m": "560 g",
-    "n": "Tuňák v oleji Rio Mare (7x 80 g)",
-    "do": "2026-12-31"
    }
   ],
   "tvaroh": [
@@ -937,30 +560,9 @@
     "m": "250 g",
     "n": "Tvaroh polotučný z Poděbrad Milko",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "18,90 Kč",
-    "m": "250 g",
-    "n": "Tvaroh polotučný z Poděbrad Milko",
-    "do": "2026-12-31"
    }
   ],
   "vejce": [
-   {
-    "s": "Kaufland",
-    "c": "24,90 Kč",
-    "m": "10 ks",
-    "n": "Vejce z podestýlky M K-Classic (s aplikací)",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Lidl",
-    "c": "39,90 Kč",
-    "m": "10 ks",
-    "n": "Vejce z podestýlky M",
-    "do": "2026-12-31"
-   },
    {
     "s": "Albert",
     "c": "29,90 Kč",
@@ -978,41 +580,11 @@
     "do": "2027-01-05"
    },
    {
-    "s": "Lidl",
-    "c": "17,90 Kč",
-    "m": "360 g",
-    "n": "Veka chlebíčková Tastino",
-    "do": "2026-12-31"
-   },
-   {
     "s": "Albert",
     "c": "17,90 Kč",
     "m": "360 g",
     "n": "Veka chlebíčková Albert",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "16,90 Kč",
-    "m": "360 g",
-    "n": "Veka Srdce Domova (s aplikací)",
-    "do": "2026-12-31"
-   }
-  ],
-  "veprova-krkovice": [
-   {
-    "s": "Lidl",
-    "c": "74,90 Kč",
-    "m": "1 kg",
-    "n": "Vepřová krkovice bez kosti",
-    "do": "2026-12-31"
-   },
-   {
-    "s": "Kaufland",
-    "c": "74,90 Kč",
-    "m": "1 kg",
-    "n": "Vepřová krkovice bez kosti (pultový prodej)",
-    "do": "2026-12-31"
    }
   ],
   "veprova-plec": [
@@ -1038,13 +610,6 @@
     "m": "200 g",
     "n": "Smetana zakysaná Olma 16%",
     "do": "2027-01-03"
-   },
-   {
-    "s": "Billa",
-    "c": "27,90 Kč",
-    "m": "400 g",
-    "n": "Zakysaná smetana 18% Srdce Domova",
-    "do": "2026-12-31"
    }
   ]
  }
